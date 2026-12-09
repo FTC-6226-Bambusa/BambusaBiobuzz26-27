@@ -19,15 +19,15 @@ public class LauncherSettings {
     }
 
     public static class PIDFSettings {
-        public double p = 0;
+        public double p = 0.008;
         public double i = 0;
-        public double d = 0;
-        public double f = 0;
+        public double d = 0.00005;
+        public double f = 0.00027;
     }
 
     public static class SpeedSettings {
         // Temporary single value for speed
         // Later, this should mold to distance from hive
-        public double normal = 0.325;
+        public double normal = 1320;
     }
 }

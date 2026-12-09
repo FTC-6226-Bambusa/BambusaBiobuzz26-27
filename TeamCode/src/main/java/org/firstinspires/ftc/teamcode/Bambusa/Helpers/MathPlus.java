@@ -7,9 +7,4 @@ public class MathPlus {
     public static double lerp(double a, double b, double t) {
         return a + (b - a) * t;
     }
-
-    // Normalizes field position
-    public static double normalizeFieldPosition(double pos) {
-        return pos / Settings.GAME.fieldSize;
-    }
 }

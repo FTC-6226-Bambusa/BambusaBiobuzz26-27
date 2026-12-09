@@ -61,7 +61,6 @@ public class PIDF {
         double output = (p * error) + (i * integral) + (d * derivative) + (f * target);
         double power = Range.clip(output, -1.0, 1.0);
         motor.setPower(power);
-
     }
 
     // Resets loop variables

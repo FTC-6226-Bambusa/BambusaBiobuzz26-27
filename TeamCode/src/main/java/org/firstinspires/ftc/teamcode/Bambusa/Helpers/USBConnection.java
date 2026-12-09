@@ -37,7 +37,7 @@ public class USBConnection {
 
             status = "Listening on port " + port;
         } catch (Exception e) {
-            status = "Init Failed on port " + port + ": " + e.getMessage();
+            status = "Init failed on port " + port + ": " + e.getMessage();
         }
     }
 

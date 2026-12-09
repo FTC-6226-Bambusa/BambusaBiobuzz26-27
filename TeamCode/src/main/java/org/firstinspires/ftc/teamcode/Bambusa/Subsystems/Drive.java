@@ -65,14 +65,16 @@ public class Drive {
 
         // Resetting IMU
         if (Settings.SYSTEM.useFieldCentric && imu != null) {
-            imu.initialize(new IMU.Parameters(Settings.LOCALIZATION.DIRECTIONS.IMU));
+            imu.initialize(new IMU.Parameters(Settings.PATHER.DIRECTIONS.IMU));
             imu.resetYaw();
         }
     }
 
     public void run(Controls controls) {
-        // Disables driving for override
         if (!enabled) return;
+
+        // Disables driving for follower holding
+        if ((controls.holdPosition() || controls.moveToAim()) && Settings.SYSTEM.usePather) return;
 
         // Smooth speed scale
         double finalSpeed = MathPlus.lerp(
@@ -88,11 +90,11 @@ public class Drive {
         // IMU
         double rawHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
         if (controls.resetYaw()) headingOffset = rawHeading;
-        double botHeading = Settings.SYSTEM.useFieldCentric ? rawHeading - headingOffset : 0;
+        double botHeading = Settings.SYSTEM.useFieldCentric ? headingOffset - rawHeading : 0;
 
         // Field-centric rotation
-        double rotX = x * Math.cos(-botHeading) - y * Math.sin(-botHeading);
-        double rotY = x * Math.sin(-botHeading) + y * Math.cos(-botHeading);
+        double rotX = x * Math.cos(botHeading) - y * Math.sin(botHeading);
+        double rotY = x * Math.sin(botHeading) + y * Math.cos(botHeading);
 
         // Power calculation
         double frontLeftPower  = rotY + rotX + rx;

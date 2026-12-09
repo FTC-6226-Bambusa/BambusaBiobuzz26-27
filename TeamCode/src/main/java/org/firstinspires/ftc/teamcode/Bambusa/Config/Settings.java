@@ -10,7 +10,8 @@ public class Settings {
     public static DriveSettings         DRIVE           = new DriveSettings();
     public static LauncherSettings      LAUNCHER        = new LauncherSettings();
     public static ConveyorSettings      CONVEYOR        = new ConveyorSettings();
-    public static LocalizationSettings  LOCALIZATION    = new LocalizationSettings();
-    public static USBSettings           USB             = new USBSettings();
+    public static PatherSettings        PATHER          = new PatherSettings();
     public static AutoSettings          AUTO            = new AutoSettings();
+    public static USBSettings           USB             = new USBSettings();
+    public static FlowerRodSettings     ROD             = new FlowerRodSettings();
 }

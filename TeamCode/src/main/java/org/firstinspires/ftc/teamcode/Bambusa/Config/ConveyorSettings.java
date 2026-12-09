@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Bambusa.Config;
 
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.Servo;
 
 public class ConveyorSettings {
     public HardwareMapSettings  NAMES       = new HardwareMapSettings();
@@ -9,18 +10,19 @@ public class ConveyorSettings {
 
     public static class HardwareMapSettings {
         public String in1 = "intake";
-        public String in2 = "shootF";
+        public String in2 = "shootM";
         public String out = "shootF";
     }
 
     public static class DirectionSettings {
         public DcMotorSimple.Direction in1 = DcMotorSimple.Direction.REVERSE;
-        public DcMotorSimple.Direction in2 = DcMotorSimple.Direction.FORWARD;
-        public DcMotorSimple.Direction out = DcMotorSimple.Direction.FORWARD;
+        public Servo.Direction in2 = Servo.Direction.REVERSE;
+        public Servo.Direction out = Servo.Direction.REVERSE;
     }
 
     public static class SpeedSettings {
-        public double normal = 0.8;
-        public double takeout = 1;
+        public double in1 = 0.5;
+        public double in2 = 1;
+        public double out = 1;
     }
 }

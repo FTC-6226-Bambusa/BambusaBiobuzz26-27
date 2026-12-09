@@ -12,15 +12,7 @@ public class TelemetryPlus {
 
     // Returns separator with a title at the center
     public static String title(String title) {
-        int len = Settings.DEBUG.STYLE.separatorLength;
         String ch = Settings.DEBUG.STYLE.separatorChar;
-
-        int padding = len - title.length() - 2;
-        if (padding < 0) return title.substring(0, len);
-
-        int left = padding / 2;
-        int right = padding - left;
-
-        return ch.repeat(left) + " " + title + " " + ch.repeat(right);
+        return ch.repeat(2) + " " + title + " " + ch.repeat(Settings.DEBUG.STYLE.separatorLength - title.length() - 4);
     }
 }

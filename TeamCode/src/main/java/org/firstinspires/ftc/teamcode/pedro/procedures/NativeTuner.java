@@ -6,13 +6,13 @@ import com.pedropathing.revhub.localizers.ThreeWheelConfig;
 import com.pedropathing.revhub.localizers.ThreeWheelLocalizer;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Bambusa.Config.Settings;
+import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Preparation;
 
 import java.util.List;
 import java.util.Locale;
@@ -31,8 +31,9 @@ import java.util.Locale;
 
 // @TeleOp(name = "Pedro Pathing 3 Wheel Tuner", group = "Procedures")
 public class NativeTuner extends LinearOpMode {
+     private Preparation preparation;
 
-    private enum Stage {
+     private enum Stage {
         SETUP,
         LEFT_RESOLUTION,
         RIGHT_RESOLUTION,
@@ -50,9 +51,9 @@ public class NativeTuner extends LinearOpMode {
     private int targetSpins = 3;
 
     // Hardware map names from Settings
-    private final String leftEncoderName = Settings.LOCALIZATION.NAMES.LEFT;
-    private final String rightEncoderName = Settings.LOCALIZATION.NAMES.RIGHT;
-    private final String strafeEncoderName = Settings.LOCALIZATION.NAMES.STRAFE;
+    private final String leftEncoderName = Settings.PATHER.NAMES.LEFT;
+    private final String rightEncoderName = Settings.PATHER.NAMES.RIGHT;
+    private final String strafeEncoderName = Settings.PATHER.NAMES.STRAFE;
     private final String frontLeftName = Settings.DRIVE.NAMES.FL;
     private final String backLeftName = Settings.DRIVE.NAMES.BL;
     private final String frontRightName = Settings.DRIVE.NAMES.FR;
@@ -83,6 +84,9 @@ public class NativeTuner extends LinearOpMode {
     public void runOpMode() {
         telemetry.setDisplayFormat(Telemetry.DisplayFormat.MONOSPACE);
 
+        preparation = new Preparation(hardwareMap);
+        preparation.init(telemetry);
+
         // Bulk caching and float drive wheels so the robot moves freely by hand
         initHardware();
 
@@ -93,6 +97,9 @@ public class NativeTuner extends LinearOpMode {
         waitForStart();
 
         while (opModeIsActive()) {
+
+            preparation.run();
+
             // Update localizer if running
             Pose currentPose = new Pose(0, 0, 0);
             if (localizer != null) {
@@ -529,9 +536,9 @@ public class NativeTuner extends LinearOpMode {
         String logOutput = "\n" +
                 "================== PEDRO PATHING THREE-WHEEL CONFIG ==================\n" +
                 "public static ThreeWheelConfig localizerConfig = new ThreeWheelConfig(c -> {\n" +
-                "    c.leftEncoderName.set(Settings.LOCALIZATION.NAMES.LEFT);\n" +
-                "    c.rightEncoderName.set(Settings.LOCALIZATION.NAMES.RIGHT);\n" +
-                "    c.strafeEncoderName.set(Settings.LOCALIZATION.NAMES.STRAFE);\n" +
+                "    c.leftEncoderName.set(Settings.PATHER.NAMES.LEFT);\n" +
+                "    c.rightEncoderName.set(Settings.PATHER.NAMES.RIGHT);\n" +
+                "    c.strafeEncoderName.set(Settings.PATHER.NAMES.STRAFE);\n" +
                 String.format(Locale.US, "    c.leftPodY.set(%.4f);\n", leftOffsets.get(0)) +
                 String.format(Locale.US, "    c.rightPodY.set(%.4f);\n", rightOffsets.get(0)) +
                 String.format(Locale.US, "    c.strafePodX.set(%.4f);\n", strafePodX) +

@@ -8,29 +8,28 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
+import org.firstinspires.ftc.teamcode.Bambusa.Config.Settings;
 import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Conveyor;
 import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "Auto Test")
-public class AutoTest extends LinearOpMode {
+@Autonomous(name = "Hive Up")
+public class HiveUp extends LinearOpMode {
 
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(31.9446, 8.3887, 90);
-    private final Pose path1 = poseFactory.of(54.2382, 113.8834, 180);
-    private final Pose path1Control1 = poseFactory.of(10.2327, 123.9175, 0);
-    private final Pose launch = poseFactory.of(123.1444, 108.6022, 175.6172);
-    private final Pose point3 = poseFactory.of(74.1407, 93.2876, -107.7464);
-    private final Pose point3Control1 = poseFactory.of(141.5, 9.2383, 0);
-    private final Pose point3Control2 = poseFactory.of(45.1122, 2.5829, 0);
+    private final Pose start = poseFactory.of(86.4581, 132.5613, 270);
+    private final Pose launch = poseFactory.of(82.7739, 127.912, 270);
+    private final Pose point2 = poseFactory.of(132.1226, 45.2754, 270);
+    private final Pose point2Control1 = poseFactory.of(123.0557, 104.2656, 0);
 
     Launcher launcher;
     Conveyor conveyor;
@@ -38,15 +37,19 @@ public class AutoTest extends LinearOpMode {
     // Autonomous routine scheduled sequentially
     public Command autoRoutine() {
         return sequential(
-                // Enable both subsystems at start of autonomous
-                launcher.enableCommand(),
-                conveyor.enableCommand(),
-
-                follow(follower, path1()),
                 follow(follower, launch()),
-                // Trigger shooting command after launch path
-                conveyor.takeoutCommand(follower),
-                follow(follower, path3())
+                waitMs(Settings.AUTO.SUBSYSTEMS.LAUNCHING_DURATION),
+
+                conveyor.takeoutCommand(),
+                waitMs(Settings.AUTO.SUBSYSTEMS.TAKEOUT_DELAY),
+
+                conveyor.enableCommand(),
+                waitMs(Settings.AUTO.SUBSYSTEMS.TAKEOUT_MS),
+
+                launcher.disableCommand(),
+                conveyor.disableCommand(),
+
+                follow(follower, path2())
         );
     }
 
@@ -73,6 +76,7 @@ public class AutoTest extends LinearOpMode {
 
         while (opModeIsActive()) {
             follower.update();
+            launcher.enableAuto();
             Scheduler.execute();
 
             telemetry.addData("x", follower.pose().x());
@@ -93,15 +97,11 @@ public class AutoTest extends LinearOpMode {
         Scheduler.reset();
     }
 
-    public Path path1() {
-        return Paths.curve(start, path1Control1, path1).linear(start, path1);
-    }
-
     public Path launch() {
-        return Paths.line(path1, launch).reverseTangent();
+        return Paths.line(start, launch).constant(launch);
     }
 
-    public Path path3() {
-        return Paths.curve(launch, point3Control1, point3Control2, point3).reverseTangent();
+    public Path path2() {
+        return Paths.curve(launch, point2Control1, point2).constant(point2);
     }
 }

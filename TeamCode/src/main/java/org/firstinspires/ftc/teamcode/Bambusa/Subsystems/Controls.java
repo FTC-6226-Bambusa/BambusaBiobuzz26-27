@@ -32,18 +32,41 @@ public class Controls {
         return g1.dpad_down || g1.dpad_up || g1.dpad_left || g1.dpad_right;
     }
 
+    // Pather
+    public boolean holdPosition() {
+        return g1.b;
+    }
+
+    public boolean moveToAim() {
+        return g1.right_trigger_pressed;
+    }
+
     // Conveyor
     public boolean takeout() {
-        return false;
+        return g2.left_bumper;
+    }
+
+    public boolean reverse() {
+        return g2.y;
+    }
+
+    public boolean intake() {
+        return g2.left_trigger_pressed;
     }
 
     // Launcher
     public boolean shoot() {
-        return g1.right_trigger_pressed;
+        return g2.right_trigger_pressed;
+    }
+
+    // Flower rod
+    public boolean flower() {
+        return false; //none yet
     }
 
     // Preparation
     public boolean switchAlliance() {
         return g1.aWasPressed() || g2.aWasPressed();
     }
+
 }

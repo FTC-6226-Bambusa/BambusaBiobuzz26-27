@@ -18,9 +18,9 @@ import java.util.List;
 
 public class ThreeWheelTuner extends Procedure {
 
-    private static String leftEncoderName = Settings.LOCALIZATION.NAMES.LEFT;
-    private static String rightEncoderName = Settings.LOCALIZATION.NAMES.RIGHT;
-    private static String strafeEncoderName = Settings.LOCALIZATION.NAMES.STRAFE;
+    private static String leftEncoderName = Settings.PATHER.NAMES.LEFT;
+    private static String rightEncoderName = Settings.PATHER.NAMES.RIGHT;
+    private static String strafeEncoderName = Settings.PATHER.NAMES.STRAFE;
     private static String frontLeftName = Settings.DRIVE.NAMES.FL;
     private static String backLeftName = Settings.DRIVE.NAMES.BL;
     private static String frontRightName = Settings.DRIVE.NAMES.FR;
@@ -34,9 +34,9 @@ public class ThreeWheelTuner extends Procedure {
     public void run() throws InterruptedException {
         Inputs setup = inputs("Encoder Setup",
                 "Set the motor ports that the three odometry encoders are plugged into.");
-        Inputs.Field<String> leftEncoder = setup.s("Left Encoder Motor Name").withDefault(Settings.LOCALIZATION.NAMES.LEFT);
-        Inputs.Field<String> rightEncoder = setup.s("Right Encoder Motor Name").withDefault(Settings.LOCALIZATION.NAMES.RIGHT);
-        Inputs.Field<String> strafeEncoder = setup.s("Strafe Encoder Motor Name").withDefault(Settings.LOCALIZATION.NAMES.STRAFE);
+        Inputs.Field<String> leftEncoder = setup.s("Left Encoder Motor Name").withDefault(Settings.PATHER.NAMES.LEFT);
+        Inputs.Field<String> rightEncoder = setup.s("Right Encoder Motor Name").withDefault(Settings.PATHER.NAMES.RIGHT);
+        Inputs.Field<String> strafeEncoder = setup.s("Strafe Encoder Motor Name").withDefault(Settings.PATHER.NAMES.STRAFE);
         Inputs.Field<String> frontLeft = setup.s("Front Left Drive Motor Name").withDefault(Settings.DRIVE.NAMES.FL);
         Inputs.Field<String> backLeft = setup.s("Back Left Drive Motor Name").withDefault(Settings.DRIVE.NAMES.BL);
         Inputs.Field<String> frontRight = setup.s("Front Right Drive Motor Name").withDefault(Settings.DRIVE.NAMES.FR);

@@ -5,7 +5,7 @@ public class USBSettings {
     public DataSettings DATA = new DataSettings();
 
     public static class PortSettings {
-        // TODO: This is a placeholder, replace with the actual limelight ports
+        // TODO: This is a placeholder
         public int LL1 = 8888;
     }
 

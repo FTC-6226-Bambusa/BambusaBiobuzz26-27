@@ -12,14 +12,8 @@ import org.firstinspires.ftc.teamcode.Bambusa.Managers.Robot;
     *
     * Create recorded autonomous which uses inheritance from Gamepad to feed recorded values.
     *
-    * Add code for the conveyor which accepts servos instead of all DcMotor
-    *
     * MAYBE: Use battery voltage detection or PID to ensure that the drive maintains the same speed despite voltage.
     * MAYBE: Set controller colors using gamepad1.setLedColor(r, g, b)
-    *
-
-
-    * When you update something you should only update it in one place!
  */
 
 @TeleOp(name = "goated teleop", group = "TeleOp")
@@ -30,7 +24,7 @@ public class Tele extends OpMode {
 
     @Override
     public void init() {
-        // Preparation (activated before each OpMode stage)
+        // Preparation
         preparation = new Preparation(hardwareMap);
         preparation.init(telemetry);
 

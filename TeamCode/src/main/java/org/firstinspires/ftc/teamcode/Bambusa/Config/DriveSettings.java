@@ -18,7 +18,7 @@ public class DriveSettings {
 
     public static class SpeedSettings {
         // Speed
-        public double normalSpeed = 0.6;
+        public double normalSpeed = 0.5;
         public double boostSpeed = 1.0;
         public double turnSpeed = 0.7;
 

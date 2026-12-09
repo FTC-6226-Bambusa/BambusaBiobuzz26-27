@@ -9,10 +9,9 @@ public class DebugSettings {
     public DriveDebug           DRIVE = new DriveDebug();
     public ConveyorDebug        CONVEYOR = new ConveyorDebug();
 
-
     public static class DebugStyle {
-        public int separatorLength = 30;
-        public String separatorChar = "-";
+        public int separatorLength = 15;
+        public String separatorChar = "—";
     }
 
     public static class LauncherDebug {
@@ -32,6 +31,5 @@ public class DebugSettings {
 
     public static class ConveyorDebug {
         public boolean debugConnection = true;
-        public boolean displayPower = true;
     }
 }

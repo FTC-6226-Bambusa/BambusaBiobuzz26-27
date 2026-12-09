@@ -39,10 +39,10 @@ public class Launcher {
             return;
         }
 
-        telemetry.addData(TelemetryPlus.title("LAUNCHER"), "").setRetained(true);
+        telemetry.addData(TelemetryPlus.title("LAUNCHER"), "\n").setRetained(true);
         if (Settings.DEBUG.LAUNCHER.displayPower) debugPower(telemetry);
         if (Settings.DEBUG.LAUNCHER.displayVelocity) debugVelocity(telemetry);
-        telemetry.addData(TelemetryPlus.separator(), "").setRetained(true);
+        telemetry.addData(TelemetryPlus.separator(), "\n").setRetained(true);
 
         // Setting directions
         left.setDirection(Settings.LAUNCHER.DIRECTIONS.LEFT_MOTOR);
@@ -62,10 +62,11 @@ public class Launcher {
         if (!enabled) return;
 
         // Automatically enables
-            // enable(telemetry);
-        double power = controls.shoot() ? Settings.LAUNCHER.SPEED.normal : 0.0;
-        left.setPower(power);
-        right.setPower(power);
+        if (controls.shoot()) {
+            enable();
+        } else {
+            disable();
+        }
     }
 
     public void stop() {
@@ -74,26 +75,31 @@ public class Launcher {
     }
 
     // Autonomous methods
-    public Command enableCommand() {
+    public void enableAuto() {
+        if (!enabled) return;
+        leftPIDF.setVelocity(Settings.LAUNCHER.SPEED.normal);
+        rightPIDF.setVelocity(Settings.LAUNCHER.SPEED.normal);
+    }
+
+    public Command disableCommand() {
         return instant(() -> {
-            double power = Settings.LAUNCHER.SPEED.normal;
-            left.setPower(power);
-            right.setPower(power);
+            enabled = false;
+
+            leftPIDF.setVelocity(0);
+            rightPIDF.setVelocity(0);
+
+            left.setPower(0);
+            right.setPower(0);
         })
-        .requiring(this)
-        .unless(() -> !enabled);
+                .requiring(this)
+                .unless(() -> !enabled);
     }
 
     // Utilities
-    public void enable(Telemetry telemetry) {
+    private void enable() {
         // Applying power
         leftPIDF.setVelocity(Settings.LAUNCHER.SPEED.normal);
         rightPIDF.setVelocity(Settings.LAUNCHER.SPEED.normal);
-
-        // Debugging
-        boolean displayPower = Settings.DEBUG.LAUNCHER.displayPower;
-        boolean displayVelocity = Settings.DEBUG.LAUNCHER.displayVelocity;
-        if (!displayPower && !displayVelocity) return;
     }
 
     private void disable() {
