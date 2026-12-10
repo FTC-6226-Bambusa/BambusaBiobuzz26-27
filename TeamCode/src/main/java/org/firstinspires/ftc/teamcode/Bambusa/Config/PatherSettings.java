@@ -10,6 +10,7 @@ public class PatherSettings {
     public DirectionSettings    DIRECTIONS  = new DirectionSettings();
     public PositionSettings     POSITIONS   = new PositionSettings();
     public PoseSettings         POSES       = new PoseSettings();
+    public DebugSettings        DEBUG       = new DebugSettings();
 
     public static class HardwareMapSettings {
         public String LEFT   = Settings.DRIVE.NAMES.FL;
@@ -21,6 +22,11 @@ public class PatherSettings {
         public double LEFT      = 7.225;
         public double RIGHT     = -7.225;
         public double STRAFE    = -3.575;
+    }
+
+    public static class DebugSettings {
+        public String TAG = "PATHER";
+        public boolean POSITION = true;
     }
 
     public static class DirectionSettings {

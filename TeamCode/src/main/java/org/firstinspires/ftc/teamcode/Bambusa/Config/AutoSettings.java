@@ -8,8 +8,8 @@ public class AutoSettings {
     public SubsystemSettings SUBSYSTEMS = new SubsystemSettings();
 
     public static class PoseSettings {
-        public PoseConfig BLUE = new PoseConfig(1, 2, 3);
-        public PoseConfig RED = new PoseConfig(3, 2, 3);
+        public PoseConfig FLOWER = new PoseConfig(83.2759, 9.248, 90);
+        public PoseConfig WALL = new PoseConfig(86.4581, 132.5613, 270);
     }
 
     public static class SubsystemSettings {

@@ -5,13 +5,24 @@ public class GameSettings {
     public double fieldSize = 24 * 6;
 
     // Alliance
-    public ALLIANCES alliance = ALLIANCES.BLUE;
+    public ALLIANCES ALLIANCE = ALLIANCES.BLUE;
     public enum ALLIANCES {
         BLUE, RED;
 
         // Utility
         public ALLIANCES toggle() {
             return (this == RED) ? BLUE : RED;
+        }
+    }
+
+    // Starting position
+    public FIELD_POSITION POSITION = FIELD_POSITION.FLOWER;
+    public enum FIELD_POSITION {
+        FLOWER, WALL;
+
+        // Utility
+        public FIELD_POSITION toggle() {
+            return (this == WALL) ? FLOWER : WALL;
         }
     }
 }

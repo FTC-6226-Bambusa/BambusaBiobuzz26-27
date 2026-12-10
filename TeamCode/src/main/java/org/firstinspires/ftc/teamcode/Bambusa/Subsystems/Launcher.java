@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.Bambusa.Subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
 
+import android.util.Log;
+
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -31,7 +33,7 @@ public class Launcher {
     // OpMode methods
     public void init(Telemetry telemetry) {
         if (!enabled) return;
-        if (Settings.DEBUG.LAUNCHER.debugConnection) debugConnection(telemetry);
+        if (Settings.LAUNCHER.DEBUG.CONNECTION) debugConnection();
 
         // Motor is disconnected to kill launcher without giving the rest of the robot a stroke
         if (left == null || right == null) {
@@ -40,8 +42,8 @@ public class Launcher {
         }
 
         telemetry.addData(TelemetryPlus.title("LAUNCHER"), "\n").setRetained(true);
-        if (Settings.DEBUG.LAUNCHER.displayPower) debugPower(telemetry);
-        if (Settings.DEBUG.LAUNCHER.displayVelocity) debugVelocity(telemetry);
+        if (Settings.LAUNCHER.DEBUG.POWER) debugPower(telemetry);
+        if (Settings.LAUNCHER.DEBUG.VELOCITY) debugVelocity(telemetry);
         telemetry.addData(TelemetryPlus.separator(), "\n").setRetained(true);
 
         // Setting directions
@@ -77,8 +79,8 @@ public class Launcher {
     // Autonomous methods
     public void enableAuto() {
         if (!enabled) return;
-        leftPIDF.setVelocity(Settings.LAUNCHER.SPEED.normal);
-        rightPIDF.setVelocity(Settings.LAUNCHER.SPEED.normal);
+        leftPIDF.setVelocity(Settings.LAUNCHER.SPEED.NORMAL);
+        rightPIDF.setVelocity(Settings.LAUNCHER.SPEED.NORMAL);
     }
 
     public Command disableCommand() {
@@ -98,8 +100,8 @@ public class Launcher {
     // Utilities
     private void enable() {
         // Applying power
-        leftPIDF.setVelocity(Settings.LAUNCHER.SPEED.normal);
-        rightPIDF.setVelocity(Settings.LAUNCHER.SPEED.normal);
+        leftPIDF.setVelocity(Settings.LAUNCHER.SPEED.NORMAL);
+        rightPIDF.setVelocity(Settings.LAUNCHER.SPEED.NORMAL);
     }
 
     private void disable() {
@@ -111,9 +113,10 @@ public class Launcher {
     }
 
     // Debugging
-    private void debugConnection(Telemetry telemetry) {
-        telemetry.log().add("Left Connected: ", left != null);
-        telemetry.log().add("Right Connected: ", right != null);
+    private void debugConnection() {
+        String myTag = Settings.LAUNCHER.DEBUG.TAG;
+        Log.i(myTag, "Left Connected: " + (left != null));
+        Log.i(myTag, "Right Connected: " + (right != null));
     }
 
     private void debugPower(Telemetry telemetry) {

@@ -6,14 +6,23 @@ public class DriveSettings {
     public HardwareMapSettings  NAMES       = new HardwareMapSettings();
     public SpeedSettings        SPEED       = new SpeedSettings();
     public DirectionSettings    DIRECTIONS  = new DirectionSettings();
+    public DebugSettings        DEBUG       = new DebugSettings();
 
     public static class HardwareMapSettings {
+        // Drive motors
         public String FL = "leftFront";
         public String BL = "leftRear";
         public String BR = "rightRear";
         public String FR = "rightFront";
 
+        // IMU
         public String IMU = "imu";
+    }
+
+    public static class DebugSettings {
+        public String TAG = "DRIVE";
+        public boolean CONNECTION = true;
+        public boolean POWER = true;
     }
 
     public static class SpeedSettings {

@@ -8,12 +8,7 @@ import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Preparation;
 import org.firstinspires.ftc.teamcode.Bambusa.Managers.Robot;
 
 /* TODO:
-    * Fix IMU rotation
-    *
     * Create recorded autonomous which uses inheritance from Gamepad to feed recorded values.
-    *
-    * MAYBE: Use battery voltage detection or PID to ensure that the drive maintains the same speed despite voltage.
-    * MAYBE: Set controller colors using gamepad1.setLedColor(r, g, b)
  */
 
 @TeleOp(name = "goated teleop", group = "TeleOp")

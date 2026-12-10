@@ -16,6 +16,7 @@ import com.pedropathing.paths.interpolator.Interpolator;
 
 import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Conveyor;
 import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Launcher;
+import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Pather;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "Hive Down")
@@ -82,6 +83,9 @@ public class HiveDown extends LinearOpMode {
         launcher.stop();
         conveyor.stop();
         Scheduler.reset();
+
+        // Save follower position
+        Pather.storedPose = follower.pose();
     }
 
     public Path path1() {

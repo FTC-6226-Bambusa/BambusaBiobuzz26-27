@@ -7,6 +7,7 @@ public class LauncherSettings {
     public DirectionSettings    DIRECTIONS  = new DirectionSettings();
     public SpeedSettings        SPEED       = new SpeedSettings();
     public PIDFSettings         PIDF        = new PIDFSettings();
+    public DebugSettings        DEBUG      = new DebugSettings();
 
     public static class HardwareMapSettings {
         public String LEFT_MOTOR = "shootL";
@@ -18,6 +19,13 @@ public class LauncherSettings {
         public DcMotorSimple.Direction RIGHT_MOTOR = DcMotorSimple.Direction.REVERSE;
     }
 
+    public static class DebugSettings {
+        public String TAG = "LAUNCHER";
+        public boolean CONNECTION = true;
+        public boolean POWER = true;
+        public boolean VELOCITY = true;
+    }
+
     public static class PIDFSettings {
         public double p = 0.008;
         public double i = 0;
@@ -26,8 +34,6 @@ public class LauncherSettings {
     }
 
     public static class SpeedSettings {
-        // Temporary single value for speed
-        // Later, this should mold to distance from hive
-        public double normal = 1320;
+        public double NORMAL = 1320;
     }
 }

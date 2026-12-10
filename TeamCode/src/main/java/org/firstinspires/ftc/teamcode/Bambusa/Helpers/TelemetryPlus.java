@@ -5,14 +5,14 @@ import org.firstinspires.ftc.teamcode.Bambusa.Config.Settings;
 public class TelemetryPlus {
     // Returns a separator
     public static String separator() {
-        return Settings.DEBUG.STYLE.separatorChar.repeat(
-                Settings.DEBUG.STYLE.separatorLength
+        return Settings.DEBUG.CHAR.repeat(
+                Settings.DEBUG.LINE_LENGTH
         );
     }
 
     // Returns separator with a title at the center
     public static String title(String title) {
-        String ch = Settings.DEBUG.STYLE.separatorChar;
-        return ch.repeat(2) + " " + title + " " + ch.repeat(Settings.DEBUG.STYLE.separatorLength - title.length() - 4);
+        String ch = Settings.DEBUG.CHAR;
+        return ch.repeat(2) + " " + title + " " + ch.repeat(Settings.DEBUG.LINE_LENGTH - title.length() - 4);
     }
 }

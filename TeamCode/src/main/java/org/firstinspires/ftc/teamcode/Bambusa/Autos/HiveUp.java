@@ -17,6 +17,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import org.firstinspires.ftc.teamcode.Bambusa.Config.Settings;
 import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Conveyor;
 import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Launcher;
+import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Pather;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "Hive Up")
@@ -95,6 +96,9 @@ public class HiveUp extends LinearOpMode {
         launcher.stop();
         conveyor.stop();
         Scheduler.reset();
+
+        // Save follower position
+        Pather.storedPose = follower.pose();
     }
 
     public Path launch() {

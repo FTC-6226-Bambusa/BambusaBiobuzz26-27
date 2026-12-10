@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.Bambusa.Subsystems;
 
+import android.util.Log;
+
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -40,7 +42,7 @@ public class Drive {
         if (!enabled) return;
 
         // Debugging connection
-        if (Settings.DEBUG.DRIVE.debugConnection) debugConnection(telemetry);
+        if (Settings.DRIVE.DEBUG.CONNECTION) debugConnection();
 
         // Verifying functionality
         if (fl == null || fr == null || br == null || bl == null) {
@@ -49,7 +51,7 @@ public class Drive {
         }
 
         // Debugging power consumption
-        if (Settings.DEBUG.DRIVE.debugPowerConsumption) debugPowerConsumption(telemetry);
+        if (Settings.DRIVE.DEBUG.POWER) debugPowerConsumption(telemetry);
 
         // Setting motor directions
         fl.setDirection(Settings.DRIVE.DIRECTIONS.FL);
@@ -64,7 +66,7 @@ public class Drive {
         br.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         // Resetting IMU
-        if (Settings.SYSTEM.useFieldCentric && imu != null) {
+        if (Settings.SYSTEM.USE_FIELD_CENTRIC && imu != null) {
             imu.initialize(new IMU.Parameters(Settings.PATHER.DIRECTIONS.IMU));
             imu.resetYaw();
         }
@@ -74,7 +76,7 @@ public class Drive {
         if (!enabled) return;
 
         // Disables driving for follower holding
-        if ((controls.holdPosition() || controls.moveToAim()) && Settings.SYSTEM.usePather) return;
+        if ((controls.holdPosition() || controls.moveToAim()) && Settings.SYSTEM.USE_PATHER) return;
 
         // Smooth speed scale
         double finalSpeed = MathPlus.lerp(
@@ -90,7 +92,7 @@ public class Drive {
         // IMU
         double rawHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
         if (controls.resetYaw()) headingOffset = rawHeading;
-        double botHeading = Settings.SYSTEM.useFieldCentric ? headingOffset - rawHeading : 0;
+        double botHeading = Settings.SYSTEM.USE_FIELD_CENTRIC ? headingOffset - rawHeading : 0;
 
         // Field-centric rotation
         double rotX = x * Math.cos(botHeading) - y * Math.sin(botHeading);
@@ -131,13 +133,14 @@ public class Drive {
     }
 
     // Debugging
-    private void debugConnection(Telemetry telemetry) {
-        telemetry.log().add(TelemetryPlus.title("DRIVE | CONNECTION"));
-        telemetry.log().add("Front Left: " + (fl != null));
-        telemetry.log().add("Front Right: " + (fr != null));
-        telemetry.log().add("Back Left: " + (bl != null));
-        telemetry.log().add("Back Left: " + (br != null));
-        telemetry.log().add(TelemetryPlus.separator());
+    private void debugConnection() {
+        String myTag = Settings.DRIVE.DEBUG.TAG;
+        Log.i(myTag, TelemetryPlus.title("DRIVE | CONNECTION"));
+        Log.i(myTag, "Front Left Connected: " + (fl != null));
+        Log.i(myTag, "Front Right Connected: " + (fr != null));
+        Log.i(myTag, "Back Left Connected: " + (bl != null));
+        Log.i(myTag, "Back Left Connected: " + (br != null));
+        Log.i(myTag, TelemetryPlus.separator());
     }
 
     private void debugPowerConsumption(Telemetry telemetry) {

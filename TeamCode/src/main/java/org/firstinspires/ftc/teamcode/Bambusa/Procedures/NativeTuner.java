@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.pedro.procedures;
+package org.firstinspires.ftc.teamcode.Bambusa.Procedures;
 
 import com.pedropathing.math.Pose;
 import com.pedropathing.revhub.localizers.Encoder;
@@ -6,6 +6,7 @@ import com.pedropathing.revhub.localizers.ThreeWheelConfig;
 import com.pedropathing.revhub.localizers.ThreeWheelLocalizer;
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.RobotLog;
@@ -21,7 +22,7 @@ import java.util.Locale;
 * NOTE:
 * This class was lowk vibe coded and is probably one of the few vibe coded things on this repo
 * that's because the regular pedro pathing tuner wasn't working correctly and we genuinely tried
-* everything to debug it but whether the tuner succeeded or not wasn't consistant and every time
+* everything to debug it but whether the tuner succeeded or not wasn't consistent and every time
 * it ended up failing at seemingly random times.
 *
 * so yeah we just made ai translate the pedro pathing code which usually connects to the website and
@@ -29,7 +30,7 @@ import java.util.Locale;
 * and it worked first try.
 * */
 
-// @TeleOp(name = "Pedro Pathing 3 Wheel Tuner", group = "Procedures")
+ @TeleOp(name = "Pedro Pathing Localization Tuner", group = "Procedures")
 public class NativeTuner extends LinearOpMode {
      private Preparation preparation;
 

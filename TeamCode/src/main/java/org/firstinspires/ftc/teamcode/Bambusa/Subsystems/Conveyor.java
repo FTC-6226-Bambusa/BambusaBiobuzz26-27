@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.Bambusa.Subsystems;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 
+import android.util.Log;
+
 import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -33,7 +35,7 @@ public class Conveyor {
         if (!enabled) return;
 
         // Debugging connection
-        if (Settings.DEBUG.CONVEYOR.debugConnection) debugConnection(telemetry);
+        if (Settings.CONVEYOR.DEBUG.CONNECTION) debugConnection();
 
         // Verifying functionality
         if (in1 == null || in2 == null || out == null) {
@@ -103,11 +105,12 @@ public class Conveyor {
     }
 
     // Debugging
-    private void debugConnection(Telemetry telemetry) {
-        telemetry.log().add(TelemetryPlus.title("CONVEYOR | CONNECTION"));
-        telemetry.log().add("IN 1: ", (in1 != null) + "");
-        telemetry.log().add("IN 2: ", (in2 != null) + "");
-        telemetry.log().add("OUT: ",  (out != null) + "");
-        telemetry.log().add(TelemetryPlus.separator());
+    private void debugConnection() {
+        String myTag = Settings.CONVEYOR.DEBUG.TAG;
+        Log.i(myTag, TelemetryPlus.title("CONVEYOR | CONNECTION"));
+        Log.i(myTag, "IN 1 CONNECTED: " + (in1 != null));
+        Log.i(myTag, "IN 2 CONNECTED: " + (in2 != null));
+        Log.i(myTag, "OUT CONNECTED: " +  (out != null));
+        Log.i(myTag, TelemetryPlus.separator());
     }
 }

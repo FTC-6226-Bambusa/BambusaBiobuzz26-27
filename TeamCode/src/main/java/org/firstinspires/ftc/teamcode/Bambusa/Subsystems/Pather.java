@@ -9,13 +9,12 @@ import org.firstinspires.ftc.teamcode.Bambusa.Config.Settings;
 import org.firstinspires.ftc.teamcode.Bambusa.Helpers.TelemetryPlus;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-// TODO: Grounding DINO
-
 public class Pather {
     private Follower follower;
-    private Pose holdPose;
-    public static Pose storedPose;
     private boolean enabled = true;
+
+    private Pose holdPose = null;
+    public static Pose storedPose = null;
 
     public Pather(HardwareMap hardwareMap) {
         follower = Constants.create(hardwareMap);
@@ -34,11 +33,19 @@ public class Pather {
     public void init(Telemetry telemetry) {
         if (!enabled) return;
 
+        // Setting pose to existing pose or starting pose
+        if (storedPose == null) {
+            switch (Settings.GAME.POSITION) {
+                case FLOWER:    storedPose = Settings.AUTO.POSES.FLOWER.toPose(); break;
+                case WALL:      storedPose = Settings.AUTO.POSES.WALL.toPose(); break;
+                default:        enabled = false; return;
+            }
+        }
+
         follower.setPose(storedPose);
-        holdPose = null;
 
         // Debugging localization
-        if (Settings.DEBUG.LOCALIZATION.logRobotPosition) debugLocalization(telemetry);
+        if (Settings.PATHER.DEBUG.POSITION) debugLocalization(telemetry);
     }
 
     public void run(Controls controls) {
@@ -69,12 +76,8 @@ public class Pather {
     }
 
     // Utilities
-    public void resetStoredPose() {
-        switch (Settings.GAME.alliance) {
-            case RED:   storedPose = Settings.AUTO.POSES.RED.toPose(); break;
-            case BLUE:  storedPose = Settings.AUTO.POSES.BLUE.toPose(); break;
-            default:    enabled = false;
-        }
+    public void setPose(Pose pose) {
+        follower.setPose(pose);
     }
 
     // Debugging
