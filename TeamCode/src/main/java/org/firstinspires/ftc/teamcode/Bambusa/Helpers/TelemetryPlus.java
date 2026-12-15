@@ -6,13 +6,14 @@ public class TelemetryPlus {
     // Returns a separator
     public static String separator() {
         return Settings.DEBUG.CHAR.repeat(
-                Settings.DEBUG.LINE_LENGTH
+                Math.max(0, Settings.DEBUG.LINE_LENGTH)
         );
     }
 
     // Returns separator with a title at the center
     public static String title(String title) {
         String ch = Settings.DEBUG.CHAR;
-        return ch.repeat(2) + " " + title + " " + ch.repeat(Settings.DEBUG.LINE_LENGTH - title.length() - 4);
+        int trailingCount = Math.max(0, Settings.DEBUG.LINE_LENGTH - title.length() - 4);
+        return ch.repeat(2) + " " + title + " " + ch.repeat(trailingCount);
     }
 }

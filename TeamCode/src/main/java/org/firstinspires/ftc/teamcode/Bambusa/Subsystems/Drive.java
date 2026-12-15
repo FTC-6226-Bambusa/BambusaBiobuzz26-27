@@ -67,7 +67,7 @@ public class Drive {
 
         // Resetting IMU
         if (Settings.SYSTEM.USE_FIELD_CENTRIC && imu != null) {
-            imu.initialize(new IMU.Parameters(Settings.PATHER.DIRECTIONS.IMU));
+            imu.initialize(new IMU.Parameters(Settings.DRIVE.DIRECTIONS.IMU));
             imu.resetYaw();
         }
     }

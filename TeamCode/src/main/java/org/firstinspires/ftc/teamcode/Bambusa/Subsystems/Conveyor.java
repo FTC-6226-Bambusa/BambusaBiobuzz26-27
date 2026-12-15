@@ -1,11 +1,14 @@
 package org.firstinspires.ftc.teamcode.Bambusa.Subsystems;
 
 import static com.pedropathing.ivy.commands.Commands.instant;
+import static com.pedropathing.ivy.commands.Commands.waitMs;
+import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 
 import android.util.Log;
 
 import com.pedropathing.ivy.Command;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -15,14 +18,15 @@ import org.firstinspires.ftc.teamcode.Bambusa.Helpers.TelemetryPlus;
 import org.firstinspires.ftc.teamcode.Bambusa.Config.Settings;
 
 public class Conveyor {
-    private DcMotorEx in1;
-    private Servo in2, out;
+    
+    private DcMotorEx in;
+    private CRServo thru, out;
     private boolean enabled = true;
 
     public Conveyor(HardwareMap hardwareMap) {
-        in1 = hardwareMap.tryGet(DcMotorEx.class, Settings.CONVEYOR.NAMES.in1);
-        in2 = hardwareMap.tryGet(Servo.class, Settings.CONVEYOR.NAMES.in2);
-        out = hardwareMap.tryGet(Servo.class, Settings.CONVEYOR.NAMES.out);
+        in = hardwareMap.tryGet(DcMotorEx.class, Settings.CONVEYOR.NAMES.IN);
+        thru = hardwareMap.tryGet(CRServo.class, Settings.CONVEYOR.NAMES.THRU);
+        out = hardwareMap.tryGet(CRServo.class, Settings.CONVEYOR.NAMES.OUT);
     }
 
     // Null case
@@ -38,79 +42,99 @@ public class Conveyor {
         if (Settings.CONVEYOR.DEBUG.CONNECTION) debugConnection();
 
         // Verifying functionality
-        if (in1 == null || in2 == null || out == null) {
+        if (in == null || thru == null || out == null) {
             enabled = false;
             return;
         }
 
         // Setting directions
-        in1.setDirection(Settings.CONVEYOR.DIRECTIONS.in1);
-        in2.setDirection(Settings.CONVEYOR.DIRECTIONS.in2);
-        out.setDirection(Settings.CONVEYOR.DIRECTIONS.out);
+        in.setDirection(Settings.CONVEYOR.DIRECTIONS.IN);
+        thru.setDirection(Settings.CONVEYOR.DIRECTIONS.THRU);
+        out.setDirection(Settings.CONVEYOR.DIRECTIONS.OUT);
+
+        // Logging set powers
+        if (Settings.CONVEYOR.DEBUG.POWER) debugPower(telemetry);
     }
 
     public void run(Controls controls) {
         if (!enabled) return;
 
-        // Reverses direction
-        double direction = controls.reverse() ? -1 : 1;
+        // Reverse in case things get stuck
+        int direction = controls.reverse() ? -1 : 1;
 
-        // Intake
-        if (controls.intake() || direction == -1) {
-            in1.setPower(Settings.CONVEYOR.SPEED.in1 * direction);
-            in2.setPosition(Settings.CONVEYOR.SPEED.in2 * direction + 0.5);
-        } else {
-            in1.setPower(0);
-            in2.setPosition(0.5);
-        }
-
-        // Pushes pollen or nectar into turret
-        double outP = controls.takeout() ? Settings.CONVEYOR.SPEED.out : 0;
-        out.setPosition(outP * direction + 0.5);
+        // Intake and takeout
+        if (controls.intake()) enableIntake(direction); else disableIntake();
+        if (controls.takeout()) enableTakeout(direction); else disableTakeout();
     }
 
     public void stop() {
         if (!enabled) return;
-        in1.setPower(0);
-        in2.setPosition(0.5);
-        out.setPosition(0.5);
+        disableIntake();
+        disableTakeout();
     }
 
     // Autonomous methods
-    public Command enableCommand() {
-        return instant(() -> {
-            in1.setPower(Settings.AUTO.SUBSYSTEMS.IN1_SPEED);
-            in2.setPosition(Settings.AUTO.SUBSYSTEMS.IN2_SPEED + 0.5);
-        })
-        .requiring(this)
-        .unless(() -> !enabled);
+    public Command launchCommand() {
+        return sequential(
+                instant(() -> enableTakeout(1)),
+                waitMs(Settings.CONVEYOR.AUTO.TAKEOUT_DELAY),
+                instant(() -> enableIntake(1)),
+                waitMs(Settings.CONVEYOR.AUTO.LAUNCH_DURATION)
+        )
+                .requiring(this)
+                .unless(() -> !enabled);
     }
 
-    public Command takeoutCommand() {
-        return instant(() -> {
-            out.setPosition(Settings.CONVEYOR.SPEED.out + 0.5);
-        })
+    public Command pollinateCommand() {
+        return sequential(
+                instant(() -> enableIntake(1)),
+                waitMs(Settings.CONVEYOR.AUTO.FLOWER_DURATION)
+        )
                 .requiring(this)
                 .unless(() -> !enabled);
     }
 
     public Command disableCommand() {
         return instant(() -> {
-            in1.setPower(0);
-            in2.setPosition(0.5);
-            out.setPosition(0.5);
-        })
+                    disableIntake();
+                    disableTakeout();
+                })
                 .requiring(this)
                 .unless(() -> !enabled);
+    }
+
+    
+    // Utilities
+    private void enableIntake(int direction) {
+        in.setPower(Settings.CONVEYOR.SPEED.IN * direction);
+        thru.setPower(Settings.CONVEYOR.SPEED.THRU * direction);
+    }
+    
+    private void disableIntake() {
+        in.setPower(0);
+        thru.setPower(0);
+    }
+
+    private void enableTakeout(int direction) {
+        out.setPower(Settings.CONVEYOR.SPEED.OUT * direction);
+    }
+
+    private void disableTakeout() {
+        out.setPower(0);
     }
 
     // Debugging
     private void debugConnection() {
         String myTag = Settings.CONVEYOR.DEBUG.TAG;
         Log.i(myTag, TelemetryPlus.title("CONVEYOR | CONNECTION"));
-        Log.i(myTag, "IN 1 CONNECTED: " + (in1 != null));
-        Log.i(myTag, "IN 2 CONNECTED: " + (in2 != null));
+        Log.i(myTag, "IN 1 CONNECTED: " + (in != null));
+        Log.i(myTag, "IN 2 CONNECTED: " + (thru != null));
         Log.i(myTag, "OUT CONNECTED: " +  (out != null));
         Log.i(myTag, TelemetryPlus.separator());
+    }
+
+    private void debugPower(Telemetry telemetry) {
+        telemetry.addData(TelemetryPlus.title("CONVEYOR | POWER"), "").setRetained(true);
+        telemetry.addData("IN: ", in.getPower()).setRetained(true);
     }
 }

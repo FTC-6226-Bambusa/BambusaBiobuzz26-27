@@ -12,15 +12,14 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.pedropathing.paths.interpolator.Interpolator;
 
 import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Conveyor;
 import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Pather;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "Hive Down")
-public class HiveDown extends LinearOpMode {
+@Autonomous(name = "Hive Down ~ 0 Tip")
+public class HiveDownPark extends LinearOpMode {
 
     private Follower follower;
 
@@ -29,9 +28,6 @@ public class HiveDown extends LinearOpMode {
     private final Pose start = poseFactory.of(83.2759, 9.248, 90);
     private final Pose path1 = poseFactory.of(83.2182, 23.7671, 90);
     private final Pose point2 = poseFactory.of(131.4371, 24.9137, 90);
-
-    Launcher launcher;
-    Conveyor conveyor;
 
     // Autonomous routine scheduled sequentially
     public Command autoRoutine() {
@@ -44,12 +40,6 @@ public class HiveDown extends LinearOpMode {
 
     @Override
     public void runOpMode() {
-        // Initialize subsystems with motors off during init
-        launcher = new Launcher(hardwareMap);
-        conveyor = new Conveyor(hardwareMap);
-
-        launcher.init(telemetry);
-        conveyor.init(telemetry);
 
         // Initialize follower
         follower = Constants.create(hardwareMap);
@@ -79,9 +69,6 @@ public class HiveDown extends LinearOpMode {
             telemetry.update();
         }
 
-        // Stop all motors after autonomous period ends
-        launcher.stop();
-        conveyor.stop();
         Scheduler.reset();
 
         // Save follower position

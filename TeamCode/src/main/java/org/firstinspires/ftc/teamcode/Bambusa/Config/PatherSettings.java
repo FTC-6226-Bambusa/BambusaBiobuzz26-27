@@ -33,14 +33,9 @@ public class PatherSettings {
         public double LEFT   = Encoder.FORWARD;
         public double RIGHT  = Encoder.FORWARD;
         public double STRAFE = Encoder.REVERSE;
-
-        public RevHubOrientationOnRobot IMU = new RevHubOrientationOnRobot(
-                RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
-                RevHubOrientationOnRobot.UsbFacingDirection.UP
-        );
     }
 
     public static class PoseSettings {
-        public PoseConfig SHOOT_POSE = new PoseConfig(5, 5, 4);
+        public PoseConfig SHOOT_POSE = new PoseConfig(-1, -1, -1);
     }
 }

@@ -7,8 +7,8 @@ public class FlowerRodSettings {
 
 
     public static class HardwareMapSettings {
-        public String left = "left";
-        public String right = "right";
+        public String left = "flowerLeft";
+        public String right = "flowerRight";
     }
 
     public static class DebugSettings {
@@ -18,7 +18,7 @@ public class FlowerRodSettings {
     }
 
     public static class PositionSettings {
-        public double OPEN = 140;
-        public double CLOSE = 0;
+        public double UP = 1;
+        public double DOWN = 0.625;
     }
 }

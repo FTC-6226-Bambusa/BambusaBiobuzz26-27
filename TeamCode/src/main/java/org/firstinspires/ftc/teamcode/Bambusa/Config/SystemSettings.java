@@ -6,7 +6,7 @@ public class SystemSettings {
     public boolean USE_PATHER = true;
     public boolean USE_LAUNCHER = true;
     public boolean USE_CONVEYOR = true;
-    public boolean USE_FLOWER_ROD = false;
+    public boolean USE_FLOWER_ROD = true;
 
     // Other
     public boolean USE_FIELD_CENTRIC = true;

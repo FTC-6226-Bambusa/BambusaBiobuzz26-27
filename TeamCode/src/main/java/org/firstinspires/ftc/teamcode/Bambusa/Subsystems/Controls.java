@@ -60,13 +60,22 @@ public class Controls {
     }
 
     // Flower rod
-    public boolean flower() {
-        return false; //none yet
+    public boolean rodUp() {
+        return g2.dpad_up;
+    }
+
+    public boolean rodDown() {
+        return g2.dpad_down;
     }
 
     // Preparation
     public boolean switchAlliance() {
         return g1.aWasPressed() || g2.aWasPressed();
+    }
+
+    public boolean switchPosition() {
+        // Nothing here yet
+        return false;
     }
 
 }

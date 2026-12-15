@@ -7,9 +7,8 @@ import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Controls;
 import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Preparation;
 import org.firstinspires.ftc.teamcode.Bambusa.Managers.Robot;
 
-/* TODO:
-    * Create recorded autonomous which uses inheritance from Gamepad to feed recorded values.
- */
+// TODO: Set hardware map configuration from | Servo -> CR Servo
+// TODO: Fix IMU rotation to prevent weird rotational drifting
 
 @TeleOp(name = "goated teleop", group = "TeleOp")
 public class Tele extends OpMode {

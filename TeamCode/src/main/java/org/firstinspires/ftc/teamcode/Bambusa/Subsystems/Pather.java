@@ -82,7 +82,7 @@ public class Pather {
 
     // Debugging
     public void debugLocalization(Telemetry telemetry) {
-        telemetry.addData(TelemetryPlus.title("PATHER"), "").setRetained(true);
+        telemetry.addData(TelemetryPlus.title("PATHER | LOCALIZATION"), "").setRetained(true);
         telemetry.addData("X: ", () -> follower.pose().x());
         telemetry.addData("Y: ", () -> follower.pose().y());
         telemetry.addData("H: ", () -> follower.pose().heading());

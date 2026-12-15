@@ -26,13 +26,15 @@ public class Preparation {
             );
         }
 
-        // Displaying alliance
+        // Displaying alliance/position selections
         showAllianceSelection(telemetry);
+        showPositionSelection(telemetry);
     }
 
     public void init_loop(Controls controls) {
         // Switching alliance
         if (controls.switchAlliance()) Settings.GAME.ALLIANCE = Settings.GAME.ALLIANCE.toggle();
+        if (controls.switchPosition()) Settings.GAME.POSITION = Settings.GAME.POSITION.toggle();
     }
 
     public void run() {
@@ -42,8 +44,14 @@ public class Preparation {
     }
 
     private void showAllianceSelection(Telemetry telemetry) {
-        telemetry.addData(TelemetryPlus.title("Alliance Selection"), "").setRetained(true);
+        telemetry.addData(TelemetryPlus.title("ALLIANCE SELECTION"), "").setRetained(true);
         telemetry.addData("Alliance Selected: ", () -> Settings.GAME.ALLIANCE.toString());
+        telemetry.addData(TelemetryPlus.separator(), "").setRetained(true);
+    }
+
+    private void showPositionSelection(Telemetry telemetry) {
+        telemetry.addData(TelemetryPlus.title("POSITION SELECTION"), "").setRetained(true);
+        telemetry.addData("Position Selected: ", () -> Settings.GAME.POSITION.toString());
         telemetry.addData(TelemetryPlus.separator(), "").setRetained(true);
     }
 }

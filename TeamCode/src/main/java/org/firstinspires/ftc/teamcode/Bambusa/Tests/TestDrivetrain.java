@@ -26,10 +26,10 @@ public class TestDrivetrain extends OpMode {
     public void loop() {
         // Powering motors if the user presses the corresponding button
         telemetry.addLine("-- CONTROLS --");
-        telemetry.addLine(displaySelection("Front Right: Y", powerMotor(FR, gamepad1.y || gamepad2.y)));
-        telemetry.addLine(displaySelection("Front Left: X", powerMotor(FL, gamepad1.x || gamepad2.x)));
-        telemetry.addLine(displaySelection("Back Right: B", powerMotor(BR, gamepad1.b || gamepad2.b)));
-        telemetry.addLine(displaySelection("Back Left: A", powerMotor(BL, gamepad1.a || gamepad2.a)));
+        telemetry.addLine(displaySelection("Front Right: Y",    powerMotor(FR, gamepad1.y || gamepad2.y)));
+        telemetry.addLine(displaySelection("Front Left: X",     powerMotor(FL, gamepad1.x || gamepad2.x)));
+        telemetry.addLine(displaySelection("Back Right: B",     powerMotor(BR, gamepad1.b || gamepad2.b)));
+        telemetry.addLine(displaySelection("Back Left: A",      powerMotor(BL, gamepad1.a || gamepad2.a)));
     }
 
     // Powers motor

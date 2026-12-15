@@ -18,32 +18,32 @@ public class Robot {
     public FlowerRod flowerRod;
 
     public Robot(HardwareMap hardwareMap) {
-        drive       = Settings.SYSTEM.USE_DRIVE         ? new Drive(hardwareMap)        : new Drive();
         pather      = Settings.SYSTEM.USE_PATHER        ? new Pather(hardwareMap)       : new Pather();
+        drive       = Settings.SYSTEM.USE_DRIVE         ? new Drive(hardwareMap)        : new Drive();
         conveyor    = Settings.SYSTEM.USE_CONVEYOR      ? new Conveyor(hardwareMap)     : new Conveyor();
         launcher    = Settings.SYSTEM.USE_LAUNCHER      ? new Launcher(hardwareMap)     : new Launcher();
         flowerRod   = Settings.SYSTEM.USE_FLOWER_ROD    ? new FlowerRod(hardwareMap)    : new FlowerRod();
     }
 
     public void init(Telemetry telemetry) {
-        drive.init(telemetry);
         pather.init(telemetry);
+        drive.init(telemetry);
         conveyor.init(telemetry);
         launcher.init(telemetry);
         flowerRod.init(telemetry);
     }
 
     public void run(Controls controls) {
-        drive.run(controls);
         pather.run(controls);
+        drive.run(controls);
         conveyor.run(controls);
         launcher.run(controls);
         flowerRod.run(controls);
     }
 
     public void stop() {
-        drive.stop();
         pather.stop();
+        drive.stop();
         conveyor.stop();
         launcher.stop();
         flowerRod.stop();

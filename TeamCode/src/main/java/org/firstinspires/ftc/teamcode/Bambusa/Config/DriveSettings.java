@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Bambusa.Config;
 
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 public class DriveSettings {
@@ -40,6 +41,11 @@ public class DriveSettings {
         public DcMotorSimple.Direction BL = DcMotorSimple.Direction.REVERSE;
         public DcMotorSimple.Direction FR = DcMotorSimple.Direction.FORWARD;
         public DcMotorSimple.Direction BR = DcMotorSimple.Direction.FORWARD;
+
+        public RevHubOrientationOnRobot IMU = new RevHubOrientationOnRobot(
+                RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
+                RevHubOrientationOnRobot.UsbFacingDirection.UP
+        );
     }
 }
 

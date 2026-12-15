@@ -1,9 +1,6 @@
 package org.firstinspires.ftc.teamcode.Bambusa.Config;
 
 public class GameSettings {
-    // Field size in inches
-    public double fieldSize = 24 * 6;
-
     // Alliance
     public ALLIANCES ALLIANCE = ALLIANCES.BLUE;
     public enum ALLIANCES {

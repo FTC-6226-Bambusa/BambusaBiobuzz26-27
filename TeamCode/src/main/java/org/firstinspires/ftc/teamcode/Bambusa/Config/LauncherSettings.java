@@ -27,13 +27,15 @@ public class LauncherSettings {
     }
 
     public static class PIDFSettings {
-        public double p = 0.008;
+        public double p = 0;
         public double i = 0;
-        public double d = 0.00005;
-        public double f = 0.00027;
+        public double d = 0;
+        public double f = 0.00036;
+        public double voltageAdaption = 0.0000001;
+        public double idealVoltage = 13.7;
     }
 
     public static class SpeedSettings {
-        public double NORMAL = 1320;
+        public double NORMAL = 1025;
     }
 }

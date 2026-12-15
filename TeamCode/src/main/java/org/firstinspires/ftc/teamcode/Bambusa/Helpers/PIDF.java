@@ -63,6 +63,10 @@ public class PIDF {
         motor.setPower(power);
     }
 
+    public void stop() {
+        motor.setPower(0);
+    }
+
     // Resets loop variables
     public void reset() {
         integral = 0;
