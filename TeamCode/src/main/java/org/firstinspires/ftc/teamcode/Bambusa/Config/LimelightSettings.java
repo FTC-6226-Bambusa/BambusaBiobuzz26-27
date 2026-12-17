@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.Bambusa.Config;
 
-public class USBSettings {
+public class LimelightSettings {
     public PortSettings PORTS = new PortSettings();
     public DataSettings DATA = new DataSettings();
 

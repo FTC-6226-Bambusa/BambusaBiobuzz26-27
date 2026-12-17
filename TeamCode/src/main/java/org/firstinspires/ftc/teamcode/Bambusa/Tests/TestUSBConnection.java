@@ -14,7 +14,7 @@ public class TestUSBConnection extends OpMode {
 
     @Override
     public void init() {
-        connection = new USBConnection(Settings.USB.PORTS.LL1);
+        connection = new USBConnection(Settings.LIMELIGHT.PORTS.LL1);
     }
 
     @Override

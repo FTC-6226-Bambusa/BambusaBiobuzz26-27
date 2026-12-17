@@ -33,7 +33,7 @@ public class USBConnection {
             serverSocket = new ServerSocket();
             serverSocket.setReuseAddress(true);
             serverSocket.bind(new InetSocketAddress("127.0.0.1", port));
-            serverSocket.setSoTimeout(Settings.USB.DATA.TIMEOUT);
+            serverSocket.setSoTimeout(Settings.LIMELIGHT.DATA.TIMEOUT);
 
             status = "Listening on port " + port;
         } catch (Exception e) {

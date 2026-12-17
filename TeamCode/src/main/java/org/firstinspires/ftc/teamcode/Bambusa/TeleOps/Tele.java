@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.Bambusa.Managers.Robot;
 
 // TODO: Set hardware map configuration from | Servo -> CR Servo
 // TODO: Fix IMU rotation to prevent weird rotational drifting
+// TODO: Add haptic feedback and lights for launcher feedback
 
 @TeleOp(name = "goated teleop", group = "TeleOp")
 public class Tele extends OpMode {

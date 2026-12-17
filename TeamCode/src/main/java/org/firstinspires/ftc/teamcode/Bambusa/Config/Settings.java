@@ -8,7 +8,7 @@ public class Settings {
     public static SystemSettings        SYSTEM          = new SystemSettings();
     public static GameSettings          GAME            = new GameSettings();
     public static DebugSettings         DEBUG           = new DebugSettings();
-    public static USBSettings           USB             = new USBSettings();
+    public static LimelightSettings     LIMELIGHT       = new LimelightSettings();
     public static AutoSettings          AUTO            = new AutoSettings();
 
     // Subsystems
@@ -17,4 +17,7 @@ public class Settings {
     public static PatherSettings        PATHER          = new PatherSettings();
     public static ConveyorSettings      CONVEYOR        = new ConveyorSettings();
     public static FlowerRodSettings     FLOWER_ROD      = new FlowerRodSettings();
+
+    // Experimental
+    public static TurretSettings        TURRET          = new TurretSettings();
 }
