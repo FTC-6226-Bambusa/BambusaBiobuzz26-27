@@ -29,8 +29,9 @@ public class TurretSettings {
     }
 
     public static class PIDFSettings {
-        public PIDFCoefficients AIM     = new PIDFCoefficients(0, 0, 0, 0);
+        public PIDFCoefficients AIM     = new PIDFCoefficients(0.004, 0, 0.001, 0);
         public PIDFCoefficients LAUNCH  = new PIDFCoefficients(0, 0, 0, 0);
+        public double TPR = 168.29;
     }
 
     public static class SpeedSettings {

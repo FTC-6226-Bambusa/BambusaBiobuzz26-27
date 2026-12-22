@@ -67,13 +67,12 @@ public class Turret {
 
         // Enabling launch
         if (controls.nothing()) enableLaunch();
+    }
 
-        // TODO:
-        //      1. Use odometry at first to set shooter to correct general position, at first, based off if the hive is tipped.
-        //      2. If the limelight sees the correct april tags, those coordinates will be used for more accurate shooting than the odo.
-        //      3. Send the pose of the spot being aimed at relative to the robot, and use it to shoot.
-        //              - When shooting, use feedforward to counter robot chassis movement
-        //              - Use calculus to calculate how ∆pose will equate to ∆angle.
+    private void aim(double forwardX, double rightY) {
+        double errorRad = Math.atan2(rightY, forwardX);
+        double errorTicks = errorRad * Settings.TURRET.PIDF.TPR;
+        aimPIDF.setPosition(aim.getCurrentPosition() + errorTicks);
     }
 
     public void stop() {
@@ -83,10 +82,6 @@ public class Turret {
     // Utilities
     private void enableLaunch() {
         launchPIDF.setVelocity(Settings.TURRET.SPEED.LAUNCH_SPEED);
-    }
-
-    private void aim(double x, double y, double z) {
-        // Do calculation here
     }
 
     // Debugging
