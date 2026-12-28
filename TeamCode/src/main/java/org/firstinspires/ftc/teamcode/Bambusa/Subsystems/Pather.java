@@ -88,4 +88,9 @@ public class Pather {
         telemetry.addData("H: ", () -> follower.pose().heading());
         telemetry.addData(TelemetryPlus.separator(), "").setRetained(true);
     }
+
+    // Getters
+    public Pose pose() {
+        return follower.pose();
+    }
 }

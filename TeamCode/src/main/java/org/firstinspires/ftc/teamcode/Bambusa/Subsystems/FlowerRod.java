@@ -92,8 +92,8 @@ public class FlowerRod {
 
     private void debugPosition(Telemetry telemetry) {
         telemetry.addData(TelemetryPlus.title("FLOWER ROD | POSITION"), "").setRetained(true);
-        telemetry.addData("LEFT CMD: ", () -> left.getPosition()).setRetained(true);
-        telemetry.addData("RIGHT CMD: ", () -> right.getPosition()).setRetained(true);
+        telemetry.addData("LEFT CMD: ", () -> left.getPosition());
+        telemetry.addData("RIGHT CMD: ", () -> right.getPosition());
         telemetry.addData(TelemetryPlus.separator(), "").setRetained(true);
     }
 }

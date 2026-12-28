@@ -75,7 +75,11 @@ public class Controls {
 
     public boolean switchPosition() {
         // Nothing here yet
-        return false;
+        return g1.yWasPressed() || g2.yWasPressed();
     }
 
+    // Testing
+    public boolean nothing() {
+        return false;
+    }
 }

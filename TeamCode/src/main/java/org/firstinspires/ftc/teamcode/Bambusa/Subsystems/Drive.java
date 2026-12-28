@@ -144,7 +144,7 @@ public class Drive {
     }
 
     private void debugPowerConsumption(Telemetry telemetry) {
-        telemetry.addData(TelemetryPlus.title("DRIVE POWER CONSUMPTION"), "").setRetained(true);
+        telemetry.addData(TelemetryPlus.title("DRIVE | POWER CONSUMPTION"), "").setRetained(true);
         telemetry.addData("Total Power: ", () ->
                 fl.getCurrent(CurrentUnit.AMPS) +
                 fr.getCurrent(CurrentUnit.AMPS) +

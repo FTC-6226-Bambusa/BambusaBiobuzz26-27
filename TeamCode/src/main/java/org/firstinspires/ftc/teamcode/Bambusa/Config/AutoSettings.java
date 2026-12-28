@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.Bambusa.Config;
 
-import org.firstinspires.ftc.teamcode.Bambusa.Helpers.PoseConfig;
+import org.firstinspires.ftc.teamcode.Bambusa.Config.Templates.PoseConfig;
 
 public class AutoSettings {
 

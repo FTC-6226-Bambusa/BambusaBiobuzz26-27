@@ -13,8 +13,6 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Conveyor;
-import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Pather;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 

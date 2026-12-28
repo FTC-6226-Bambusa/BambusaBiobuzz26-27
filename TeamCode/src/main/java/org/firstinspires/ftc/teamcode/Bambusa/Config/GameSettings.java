@@ -22,4 +22,7 @@ public class GameSettings {
             return (this == WALL) ? FLOWER : WALL;
         }
     }
+
+    // April tags
+    public AprilTagSettings APRIL_TAGS = new AprilTagSettings();
 }

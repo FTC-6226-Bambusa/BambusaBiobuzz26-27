@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Bambusa.Helpers;
+package org.firstinspires.ftc.teamcode.Bambusa.Config.Templates;
 
 import com.pedropathing.math.Pose;
 

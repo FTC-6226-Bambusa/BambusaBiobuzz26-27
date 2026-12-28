@@ -25,6 +25,8 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
+import org.firstinspires.ftc.teamcode.Bambusa.Config.Settings;
+
 /**
  * Pulls a JPEG from the Limelight's camstream, measures the white-pixel
  * percentage, multiplies by 4, and POSTs the result to reporter.py on the
@@ -37,19 +39,10 @@ import java.util.Locale;
  */
 @TeleOp(name = "Light Percentage Reporter", group = "Test")
 public class LightPercentageReporter extends LinearOpMode {
-    private static final String LIMELIGHT_HOST = "10.12.194.1";
-    private static final String CAMERA_BASE = "http://" + LIMELIGHT_HOST + ":8080";
-    private static final String REPORTER_BASE = "http://" + LIMELIGHT_HOST + ":8090";
-
-    private static final int CONNECT_TIMEOUT_MS = 1500;
-    private static final int READ_TIMEOUT_MS = 3000;
-    private static final long CYCLE_MS = 200L;           // fetch/measure at 5 Hz
-    private static final long REPORT_INTERVAL_MS = 500L; // post at 2 Hz
-
-    private static final int DECODE_SAMPLE_SIZE = 2;     // 640x360 from 1280x720
-    private static final int SAMPLE_STEP = 1;            // use every decoded pixel
-    private static final int WHITE_MIN_BRIGHTNESS = 200;
-    private static final int WHITE_MAX_CHANNEL_SPREAD = 30;
+    // All hosts, ports, timeouts, intervals and brightness thresholds
+    // live in Settings.LIMELIGHT (Config/LimelightSettings.java).
+    // Camera/reporter base URLs are built from the LL1 host + ports
+    // on demand (see cameraBase() / reporterBase()).
 
     private volatile boolean running = false;
     private volatile String status = "Idle";
@@ -65,13 +58,25 @@ public class LightPercentageReporter extends LinearOpMode {
     private Thread worker;
     private int[] pixelBuffer;
 
+    /** {@code http://<LL1 host>:<camera port>} — camstream snapshot endpoint. */
+    private static String cameraBase() {
+        return "http://" + Settings.LIMELIGHT.NETWORK.LL1_HOST + ":"
+                + Settings.LIMELIGHT.NETWORK.CAMERA_PORT;
+    }
+
+    /** {@code http://<LL1 host>:<reporter port>} — reporter endpoint. */
+    private static String reporterBase() {
+        return "http://" + Settings.LIMELIGHT.NETWORK.LL1_HOST + ":"
+                + Settings.LIMELIGHT.NETWORK.REPORTER_PORT;
+    }
+
     @Override
     public void runOpMode() {
         connectivityManager = (ConnectivityManager) hardwareMap.appContext
                 .getSystemService(Context.CONNECTIVITY_SERVICE);
 
-        telemetry.addData("Camera", CAMERA_BASE + "/snapshot");
-        telemetry.addData("Reporter", REPORTER_BASE + "/report");
+        telemetry.addData("Camera", cameraBase() + Settings.LIMELIGHT.ENDPOINTS.SNAPSHOT);
+        telemetry.addData("Reporter", reporterBase() + Settings.LIMELIGHT.ENDPOINTS.REPORT);
         telemetry.addLine("Hub needs the 10.12.194.2 DHCP lease.");
         telemetry.update();
 
@@ -92,7 +97,7 @@ public class LightPercentageReporter extends LinearOpMode {
                 telemetry.addData("Reports", reportCount);
                 telemetry.addData("Last error", lastError);
                 telemetry.update();
-                sleep(50);
+                sleep(Settings.LIMELIGHT.POLLING.TELEMETRY_INTERVAL_MS);
             }
         } finally {
             running = false;
@@ -101,7 +106,7 @@ public class LightPercentageReporter extends LinearOpMode {
             if (thread != null) {
                 thread.interrupt();
                 try {
-                    thread.join(1000L);
+                    thread.join(Settings.LIMELIGHT.THREADS.JOIN_TIMEOUT_MS);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
@@ -121,7 +126,7 @@ public class LightPercentageReporter extends LinearOpMode {
                     network = findLimelightNetwork();
                     if (network == null) {
                         long nowMs = SystemClock.elapsedRealtime();
-                        if (nowMs - lastDumpMs >= 1000L) {
+                        if (nowMs - lastDumpMs >= Settings.LIMELIGHT.POLLING.DIAGNOSTICS_INTERVAL_MS) {
                             networkDump = describeNetworks();
                             lastDumpMs = nowMs;
                         }
@@ -149,11 +154,11 @@ public class LightPercentageReporter extends LinearOpMode {
                 }
 
                 whitenessPercent = percent;
-                scaled = percent * 4.0;
+                scaled = percent * Settings.LIMELIGHT.BRIGHTNESS.SCALED_MULTIPLIER;
                 status = "Measured";
 
                 long now = SystemClock.elapsedRealtime();
-                if (now - lastReportMs >= REPORT_INTERVAL_MS) {
+                if (now - lastReportMs >= Settings.LIMELIGHT.POLLING.REPORT_INTERVAL_MS) {
                     postReport(network, percent, scaled, sequence);
                     lastReportMs = now;
                     sequence++;
@@ -181,23 +186,24 @@ public class LightPercentageReporter extends LinearOpMode {
         }
         bitmap.getPixels(pixelBuffer, 0, width, 0, 0, width, height);
         return Whiteness.percentage(
-                pixelBuffer, width, height, SAMPLE_STEP,
-                WHITE_MIN_BRIGHTNESS, WHITE_MAX_CHANNEL_SPREAD);
+                pixelBuffer, width, height, Settings.LIMELIGHT.BRIGHTNESS.SAMPLE_STEP,
+                Settings.LIMELIGHT.BRIGHTNESS.WHITE_MIN_BRIGHTNESS,
+                Settings.LIMELIGHT.BRIGHTNESS.WHITE_MAX_CHANNEL_SPREAD);
     }
 
     private static Bitmap decode(byte[] jpeg) {
         BitmapFactory.Options options = new BitmapFactory.Options();
-        options.inSampleSize = DECODE_SAMPLE_SIZE;
+        options.inSampleSize = Settings.LIMELIGHT.BRIGHTNESS.DECODE_SAMPLE_SIZE;
         return BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, options);
     }
 
     private static byte[] fetchSnapshot(Network network) throws IOException {
         HttpURLConnection connection = null;
         try {
-            URL url = new URL(CAMERA_BASE + "/snapshot");
+            URL url = new URL(cameraBase() + Settings.LIMELIGHT.ENDPOINTS.SNAPSHOT);
             connection = (HttpURLConnection) network.openConnection(url);
-            connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
-            connection.setReadTimeout(READ_TIMEOUT_MS);
+            connection.setConnectTimeout(Settings.LIMELIGHT.NETWORK.CONNECT_TIMEOUT_MS);
+            connection.setReadTimeout(Settings.LIMELIGHT.NETWORK.READ_TIMEOUT_MS);
             connection.setUseCaches(false);
             connection.setRequestProperty("Connection", "close");
 
@@ -215,17 +221,17 @@ public class LightPercentageReporter extends LinearOpMode {
 
     private static void postReport(Network network, double percent, double scaled, int sequence)
             throws IOException {
-        String body = String.format(
-                Locale.US,
-                "{\"whiteness_percent\":%.3f,\"scaled\":%.3f,\"sequence\":%d}",
-                percent, scaled, sequence);
+        String format = "{\"" + Settings.LIMELIGHT.JSON.WHITENESS_PERCENT + "\":%.3f,\""
+                + Settings.LIMELIGHT.JSON.SCALED + "\":%.3f,\""
+                + Settings.LIMELIGHT.JSON.SEQUENCE + "\":%d}";
+        String body = String.format(Locale.US, format, percent, scaled, sequence);
 
         HttpURLConnection connection = null;
         try {
-            URL url = new URL(REPORTER_BASE + "/report");
+            URL url = new URL(reporterBase() + Settings.LIMELIGHT.ENDPOINTS.REPORT);
             connection = (HttpURLConnection) network.openConnection(url);
-            connection.setConnectTimeout(CONNECT_TIMEOUT_MS);
-            connection.setReadTimeout(READ_TIMEOUT_MS);
+            connection.setConnectTimeout(Settings.LIMELIGHT.NETWORK.CONNECT_TIMEOUT_MS);
+            connection.setReadTimeout(Settings.LIMELIGHT.NETWORK.READ_TIMEOUT_MS);
             connection.setUseCaches(false);
             connection.setRequestMethod("POST");
             connection.setDoOutput(true);
@@ -330,9 +336,9 @@ public class LightPercentageReporter extends LinearOpMode {
         for (LinkAddress linkAddress : linkProperties.getLinkAddresses()) {
             if (!(linkAddress.getAddress() instanceof Inet4Address)) continue;
             byte[] octets = linkAddress.getAddress().getAddress();
-            if ((octets[0] & 0xff) == 10
-                    && (octets[1] & 0xff) == 12
-                    && (octets[2] & 0xff) == 194) {
+            if ((octets[0] & 0xff) == Settings.LIMELIGHT.NETWORK.FIRST_OCTET
+                    && (octets[1] & 0xff) == Settings.LIMELIGHT.NETWORK.SECOND_OCTET
+                    && (octets[2] & 0xff) == Settings.LIMELIGHT.NETWORK.LL1_THIRD_OCTET) {
                 return true;
             }
         }
@@ -340,14 +346,15 @@ public class LightPercentageReporter extends LinearOpMode {
     }
 
     private static void sleepUntil(long cycleStartMs) {
-        long remaining = CYCLE_MS - (SystemClock.elapsedRealtime() - cycleStartMs);
-        SystemClock.sleep(Math.max(remaining, 5L));
+        long remaining = Settings.LIMELIGHT.POLLING.PERCENTAGE_CYCLE_INTERVAL_MS
+                - (SystemClock.elapsedRealtime() - cycleStartMs);
+        SystemClock.sleep(Math.max(remaining, Settings.LIMELIGHT.POLLING.MIN_CYCLE_SLEEP_MS));
     }
 
     private static byte[] readAll(InputStream stream) throws IOException {
         try (InputStream input = new BufferedInputStream(stream)) {
-            ByteArrayOutputStream output = new ByteArrayOutputStream(256 * 1024);
-            byte[] buffer = new byte[16 * 1024];
+            ByteArrayOutputStream output = new ByteArrayOutputStream(Settings.LIMELIGHT.BUFFER.READ_ALL_INITIAL_CAPACITY_BYTES);
+            byte[] buffer = new byte[Settings.LIMELIGHT.BUFFER.READ_CHUNK_BYTES];
             int read;
             while ((read = input.read(buffer)) != -1) {
                 output.write(buffer, 0, read);

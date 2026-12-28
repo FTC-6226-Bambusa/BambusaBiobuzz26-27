@@ -1,9 +1,8 @@
 package org.firstinspires.ftc.teamcode.Bambusa.Config;
 
 import com.pedropathing.revhub.localizers.Encoder;
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 
-import org.firstinspires.ftc.teamcode.Bambusa.Helpers.PoseConfig;
+import org.firstinspires.ftc.teamcode.Bambusa.Config.Templates.PoseConfig;
 
 public class PatherSettings {
     public HardwareMapSettings  NAMES       = new HardwareMapSettings();

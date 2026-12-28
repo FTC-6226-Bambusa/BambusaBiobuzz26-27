@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Bambusa.Subsystems;
+package org.firstinspires.ftc.teamcode.Bambusa.Managers;
 
 import com.qualcomm.hardware.lynx.LynxModule;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Bambusa.Config.Settings;
 import org.firstinspires.ftc.teamcode.Bambusa.Helpers.TelemetryPlus;
+import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Controls;
 
 import java.util.List;
 
