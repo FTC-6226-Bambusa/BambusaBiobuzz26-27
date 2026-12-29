@@ -4,7 +4,7 @@ public class SystemSettings {
     // Subsystems
     public boolean USE_DRIVE = true;
     public boolean USE_PATHER = true;
-    public boolean USE_LAUNCHER = true;
+    public boolean USE_TURRET = true;
     public boolean USE_CONVEYOR = true;
     public boolean USE_FLOWER_ROD = true;
 

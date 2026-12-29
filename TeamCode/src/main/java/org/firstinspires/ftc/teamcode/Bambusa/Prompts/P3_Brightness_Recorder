@@ -1,0 +1,20 @@
+Continuing directly from Steps 1–2, implement both initial pipelines inside `main/pipelines/` using `pipeline_api.hpp` (complete files, zero placeholders):
+
+1. `main/pipelines/brightness/` (`pipeline.json` + `pipeline.cpp`):
+   - `pipeline.json`: `{"id": 0, "name": "brightness", "whiteness_threshold": 200, "scale_factor": 4.0, "log_to_file": true, "log_filename": "light-percentage.jsonl", "include_preview": false}`.
+   - `update()`: computes `whiteness_percent` in `[0.0, 100.0]` and `scaled = whiteness_percent * scale_factor` directly on the luma/Y channel (stride-aware loop, ZERO BGR conversion).
+   - Appends `{"whiteness_percent":<v>,"scaled":<v>,"timestamp_ms":<ms>}\n` to `main/files/<log_filename>` when `log_to_file` is true.
+   - Outputs `doubles = [whiteness_percent, scaled]`. Leaves `text` unset; only encodes JPEG into `jpegImage` via `CameraHelpers` if `include_preview == true`.
+   - Supports mid-run parameter updates in `onConfigUpdate()`.
+
+2. `main/pipelines/recorder/` (`pipeline.json` + `pipeline.cpp`):
+   - `pipeline.json`: `{"id": 1, "name": "recorder", "jpeg_quality": 80, "max_fps": 30, "output_prefix": "rec_", "include_preview": false}`.
+   - Uses a background writer thread (only active while recording) saving MJPEG frames to `main/files/<output_prefix><timestamp>.mjpg` and setting `out.isRecording` appropriately.
+   - Handles `String` inputs in `update()`:
+     * `"start"` (or `"start:<tag>"`): starts recording if idle; sets `text = filename`, `doubles = [1.0, elapsedSec, frameCount, sizeMB]`.
+     * `"stop"`: signals thread, blocks until file is flushed and closed on disk, sets `text = filename`, `doubles = [0.0, elapsedSec, frameCount, sizeMB]`.
+     * `"list"`: returns newline-separated filenames in `main/files/` via `text`.
+     * `"delete:<filename>"`: sanitizes filename (rejects `..`, `/`, `\`), deletes from `main/files/`, sets `text` to `"deleted:<filename>"` or `"not_found"`.
+     * `"status"` or empty `update()`: sets `text = currentOrLastFilename` (if any) and `doubles = [isRecording(1.0/0.0), elapsedSec, frameCount, sizeMB]`.
+   - `onDeactivate()`: if still recording, cleanly stops, flushes, and closes the file.
+   - Only populates `jpegImage` if `include_preview == true`.

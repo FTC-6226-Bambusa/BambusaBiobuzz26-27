@@ -5,12 +5,12 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.teamcode.Bambusa.Config.Settings;
-import org.firstinspires.ftc.teamcode.Bambusa.Helpers.PIDF;
+import org.firstinspires.ftc.teamcode.Bambusa.Helpers.PID;
 
 @TeleOp(name = "Test Turret TPR", group = "Test")
 public class TestTurretTPR extends OpMode {
     private DcMotorEx aim;
-    private PIDF aimPIDF;
+    private PID aimPID;
 
     private double startTicks = 0;
     private double targetAngleRad = 0;
@@ -26,7 +26,7 @@ public class TestTurretTPR extends OpMode {
     public void init() {
         aim = hardwareMap.get(DcMotorEx.class, Settings.TURRET.NAMES.AIM);
         aim.setDirection(Settings.TURRET.DIRECTIONS.AIM);
-        aimPIDF = new PIDF(aim, Settings.TURRET.PIDF.AIM);
+        aimPID = new PID(aim, Settings.TURRET.PIDF.AIM);
 
         startTicks = aim.getCurrentPosition();
         targetAngleRad = 0;
@@ -63,7 +63,7 @@ public class TestTurretTPR extends OpMode {
 
         // Ticks Per Radian (TPR): ticks = radians * TPR
         double targetTicks = startTicks + (targetAngleRad * Settings.TURRET.PIDF.TPR);
-        aimPIDF.setPosition(targetTicks);
+        aimPID.setPosition(targetTicks);
 
         double currentTicks = aim.getCurrentPosition();
         double deltaTicks = currentTicks - startTicks;

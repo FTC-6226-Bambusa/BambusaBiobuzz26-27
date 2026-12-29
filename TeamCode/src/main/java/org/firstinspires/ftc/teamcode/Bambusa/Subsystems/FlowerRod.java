@@ -27,10 +27,9 @@ public class FlowerRod {
 
     // OpMode methods
     public void init(Telemetry telemetry) {
-        // Debugging connection
+        // Verifying functionality
         if (Settings.FLOWER_ROD.DEBUG.CONNECTION) debugConnection();
 
-        // Verifying functionality
         if (left == null || right == null) {
             enabled = false;
             return;
@@ -47,10 +46,6 @@ public class FlowerRod {
         // Enabling and disabling
         if (controls.rodDown()) enable();
         if (controls.rodUp()) disable();
-    }
-
-    public void stop() {
-        // Nothing to stop here yet
     }
 
     // Auto methods

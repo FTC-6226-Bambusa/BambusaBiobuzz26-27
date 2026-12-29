@@ -11,15 +11,15 @@ public class AprilTagSettings {
     public double SIZE = 3.25;
 
     public static class PositionSettings {
-        public double FL = -6.5;
-        public double CL = -2.75;
-        public double CR = 2.75;
-        public double FR = 6.5;
+        public double A1 = -6.5;
+        public double A2 = -2.75;
+        public double A3 = 2.75;
+        public double A4 = 6.5;
     }
 
     public static class TipSettings {
-        public double minPitch = 10;
-        public double maxPitch = 80;
+        public double MIN_PITCH = 10;
+        public double MAX_PITCH = 80;
     }
 
     public static class IDSettings {

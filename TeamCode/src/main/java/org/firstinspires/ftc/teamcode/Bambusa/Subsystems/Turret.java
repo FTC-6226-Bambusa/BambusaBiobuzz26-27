@@ -2,16 +2,19 @@ package org.firstinspires.ftc.teamcode.Bambusa.Subsystems;
 
 import android.util.Log;
 
-import androidx.core.math.MathUtils;
-
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Bambusa.Config.Settings;
-import org.firstinspires.ftc.teamcode.Bambusa.Helpers.PIDF;
+import org.firstinspires.ftc.teamcode.Bambusa.Helpers.PID;
 import org.firstinspires.ftc.teamcode.Bambusa.Helpers.TelemetryPlus;
+import org.opencv.core.Point3;
+
+import java.util.List;
 
 public class Turret {
     // Vision
@@ -19,7 +22,7 @@ public class Turret {
 
     // Turret
     private DcMotorEx aim, launch;
-    private PIDF aimPIDF, launchPIDF;
+    private PID aimPID, launchPID;
 
     private boolean enabled = true;
 
@@ -54,8 +57,8 @@ public class Turret {
         launch.setDirection(Settings.TURRET.DIRECTIONS.LAUNCH);
 
         // Installing PIDF values
-        aimPIDF     = new PIDF(aim, Settings.TURRET.PIDF.AIM);
-        launchPIDF  = new PIDF(aim, Settings.TURRET.PIDF.LAUNCH);
+        aimPID = new PID(aim, Settings.TURRET.PIDF.AIM);
+        launchPID = new PID(aim, Settings.TURRET.PIDF.LAUNCH);
 
         // Debugs
         if (Settings.TURRET.DEBUG.AIM_POSITION)     debugAimPosition(telemetry);
@@ -67,21 +70,39 @@ public class Turret {
 
         // Enabling launch
         if (controls.shoot()) enableLaunch();
-    }
 
-    public void stop() {
-        if (!enabled) return;
+        // Checks whether the limelight sees any april tags by using findHivePose
+        // If it can use the limelights to find, then use aimLL
+        // Else, use aimOdo
     }
 
     // Utilities
     private void enableLaunch() {
-        launchPIDF.setVelocity(Settings.TURRET.SPEED.LAUNCH_SPEED);
+        launchPID.setVelocity(Settings.TURRET.SPEED.LAUNCH_SPEED);
     }
 
-    private void aim(double forwardX, double rightY) {
-        double errorRad = Math.atan2(rightY, forwardX);
-        double errorTicks = errorRad * Settings.TURRET.PIDF.TPR;
-        aimPIDF.setPosition(aim.getCurrentPosition() + errorTicks);
+    private void aimLL(double feedforward) {
+        // Use find hive pose function
+        // Use aimAt position
+    }
+
+    private void aimOdo(double feedforward) {
+        // Use odometry to find hive center
+    }
+
+    private void aimAt(Point3 pos, double feedforward) {
+        // Calculate center of turret pose (subtract limelight displacement through known position)
+        // Use atan2 to find correct angle for center of the hive and center of turret
+        // Use PIDF to aim at that angle
+    }
+
+    private Point3 findHivePose(List<LLResultTypes.FiducialResult> results) {
+        // Filter results based off alliance color
+        // Filter results based off orientation (only right side up used)
+        // Take filtered results and use their poses to find the center of the hive
+
+        // Returns null if no good results were found to be able to locate hive pose
+        return null;
     }
 
     // Debugging

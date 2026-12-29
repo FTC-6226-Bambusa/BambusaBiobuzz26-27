@@ -1,0 +1,23 @@
+Continuing directly from Steps 1–3, output the complete Java implementation for the Control Hub (matching the exact wire protocol in Step 2) plus Pi setup instructions:
+
+1. `LLConnection.java` (refactoring `LimelightConnection.java`):
+   - CRITICAL: Preserve `ConnectivityManager`, `findLimelightNetwork()`, `hasLimelightSubnet()`, `Settings.LIMELIGHT.NETWORK`, and the kernel `local_network` fallback verbatim.
+   - Never throw unhandled network exceptions out of public methods; catch errors, update `connected`/`lastError`, and return specified fallback values.
+   - Plug-and-play self-healing:
+     (1) On any IOException in LLConnection, automatically call invalidate() so USB unplug/replug recovers on the very next call with zero OpMode intervention.
+     (2) Throttle findLimelightNetwork() / refreshDiagnostics() when in kernel-fallback mode (limelightNetwork == null) to run only on first use, after invalidate(), or at most once every 2000 ms—never on every update() frame.
+     (3) No explicit connect() step is required; constructing LLConnection and calling setPipeline()/update() automatically succeeds as soon as the Pi boots or is plugged in.
+   - Exact public API & behavior:
+     * `LLConnection(Context)` and `LLConnection(Context, String host)`
+     * `host()`, `invalidate()`, `networkLabel()`, `networkDump()`, `refreshDiagnostics()`
+     * `boolean ping()`: `GET /ping` -> syncs `activePipelineId`/`Name`, updates `connected`/`lastError` (does NOT clear `lastImage`/`lastText`/`lastDoubles`).
+     * `boolean isConnected()`, `String getLastError()` (`""` when healthy, never `null`).
+     * `boolean setEnabled(boolean)`, `boolean identify()`
+     * `boolean setPipeline(int id)` and `boolean setPipeline(String name)`: on `200`, updates `activePipelineId`/`Name` and clears frame outputs; on `404`, keeps `connected = true`, leaves previous pipeline active, sets `lastError`, returns `false`; on `IOException`, sets `connected = false`, returns `false`.
+     * `int getPipelineId()` (`-1` if unknown), `String getPipelineName()` (`null` if unknown), `String[] listPipelines()` (returns `new String[0]` on failure).
+     * `boolean update()`, `boolean update(String input)`, `boolean update(double... inputs)`: IMMEDIATELY clears `lastImage = null`, `lastText = null`, `lastDoubles = null` at entry; calls `POST /pipeline/update` via `DataOutputStream`/`DataInputStream` (exact big-endian binary layout); populates only flagged outputs; returns `true` on `200`, `false` on error (`connected = true` on HTTP 503/4xx/5xx, `connected = false` on `IOException`).
+     * `byte[] getImage()`, `String getText()`, `double[] getDoubles()` (local getters only, no I/O).
+     * `interface DownloadProgress { void onProgress(long bytesDownloaded, long totalBytes); }`
+     * `boolean downloadFile(String remoteName, File dest)` and `boolean downloadFile(String remoteName, File dest, int readTimeoutMs, DownloadProgress progress)`: streams `GET /files/<remoteName>` to `<dest>.tmp` via `BufferedOutputStream`, validates `Content-Length` if >= 0, atomically renames to `dest` (deletes `.tmp` on failure).
+2. Minimal diff for `LimelightSettings.java` (consolidate onto single server port and add `DOWNLOAD_READ_TIMEOUT_MS` if needed).
+3. Concise Pi setup commands: apt/deps install, `cmake` `-O3` build, checking `/sys/class/leds` & `gpioinfo` to configure `leds.json`, enabling `limelight.service`, and how our web backend should invoke `main/protocol/sync_pipelines.sh`.

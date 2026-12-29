@@ -45,7 +45,5 @@ public class Robot {
         pather.stop();
         drive.stop();
         conveyor.stop();
-        flowerRod.stop();
-        turret.stop();
     }
 }
