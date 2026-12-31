@@ -2,7 +2,7 @@ package org.firstinspires.ftc.teamcode.Bambusa.Config;
 
 /**
  * Every tunable value used by the Limelight (Pi) communication code:
- * {@code Helpers/LimelightConnection}, {@code Helpers/LimelightRecorder},
+ * {@code Helpers/LLConnection}, {@code Helpers/LimelightRecorder},
  * and the Limelight OpModes. Access as
  * {@code Settings.LIMELIGHT.<GROUP>.<FIELD>}, e.g.
  * {@code Settings.LIMELIGHT.NETWORK.LL1_HOST}.
@@ -10,13 +10,14 @@ package org.firstinspires.ftc.teamcode.Bambusa.Config;
  * <p>Changing a subnet here is only half the job: the Pi's
  * {@code usb-ethernet.service} / {@code udhcpd.conf} and the hub
  * watchdog's MAC table ({@code docs/limelight-usb-watchdog/}) must
- * match. Ports and endpoint paths are defined by the Pi services
- * (camstream.py on :8080, reporter.py on :8090).
+ * match. The Pi serves a single HTTP/1.1 keep-alive server on
+ * {@code CAMERA_PORT} (8080); there is no separate reporter port.
  */
 public class LimelightSettings {
     public NetworkSettings NETWORK = new NetworkSettings();
     public EndpointSettings ENDPOINTS = new EndpointSettings();
     public JsonSettings JSON = new JsonSettings();
+    public PipelineSettings PIPELINE = new PipelineSettings();
     public PollingSettings POLLING = new PollingSettings();
     public BrightnessSettings BRIGHTNESS = new BrightnessSettings();
     public RecordingSettings RECORDING = new RecordingSettings();
@@ -32,9 +33,9 @@ public class LimelightSettings {
         public String LL1_LABEL = "LL1";
         public String LL2_LABEL = "LL2";
 
-        // HTTP ports, fixed by the Pi services.
+        // Single HTTP port, fixed by the Pi server. The camera and
+        // the recorder/brightness pipelines are all served here.
         public int CAMERA_PORT = 8080;
-        public int REPORTER_PORT = 8090;
 
         // Short on purpose: a dead Limelight must fail fast so the
         // OpMode can move on to the other one. Downloads override the
@@ -42,6 +43,11 @@ public class LimelightSettings {
         public int CONNECT_TIMEOUT_MS = 1500;
         public int READ_TIMEOUT_MS = 3000;
         public int DOWNLOAD_READ_TIMEOUT_MS = 30_000;
+
+        // Minimum interval between USB Network re-scans while no
+        // Limelight Network is cached (LLConnection throttling).
+        // invalidate() always forces an immediate re-scan.
+        public long DISCOVERY_THROTTLE_MS = 2000L;
 
         // The two Limelight /28s. Used to recognize which Android
         // Network (if any) belongs to a Limelight.
@@ -52,34 +58,46 @@ public class LimelightSettings {
     }
 
     public static class EndpointSettings {
-        // Paths on the Pi's HTTP servers, appended to cameraBase()
-        // (camstream) or reporterBase() (reporter).
-        public String SNAPSHOT = "/snapshot";
-        public String REPORT = "/report";
-        public String RECORD_START = "/record/start";
-        public String RECORD_STOP = "/record/stop";
-        public String RECORD_STATUS = "/record/status";
-        public String RECORD_CLEAR = "/record/clear";
-        public String RECORDINGS_PREFIX = "/recordings/";
+        // Paths on the Pi's single HTTP server (port 8080), appended
+        // to the base URL {@code http://<host>:8080}.
+        public String PING = "/ping";
+        public String CAMERA_ENABLE = "/camera/enable";
+        public String LED_IDENTIFY = "/led/identify";
+        public String PIPELINES = "/pipelines";
+        public String PIPELINE_SELECT = "/pipeline/select";
+        public String PIPELINE_UPDATE = "/pipeline/update";
+        public String FILES_PREFIX = "/files/";
     }
 
     public static class JsonSettings {
-        // Keys in the Pi's flat JSON replies / report bodies.
-        public String WHITENESS_PERCENT = "whiteness_percent";
-        public String SCALED = "scaled";
-        public String SEQUENCE = "sequence";
-        public String FILE = "file";
-        public String FRAMES = "frames";
-        public String BYTES = "bytes";
-        public String DELETED = "deleted";
-        public String FREED_BYTES = "freed_bytes";
+        // Keys in the Pi's flat JSON replies.
+        public String OK = "ok";
+        public String ENABLED = "enabled";
+        public String PIPELINE_ID = "pipeline_id";
+        public String PIPELINE_NAME = "pipeline_name";
+        public String CAMERA_OK = "camera_ok";
+        public String ID = "id";
+        public String NAME = "name";
+        public String ERROR = "error";
+        public String PIPELINES = "pipelines";
+    }
+
+    public static class PipelineSettings {
+        public int BRIGHTNESS_ID = 0;
+        public String BRIGHTNESS_NAME = "brightness";
+        public int RECORDER_ID = 1;
+        public String RECORDER_NAME = "recorder";
     }
 
     public static class PollingSettings {
         public long PERCENTAGE_CYCLE_INTERVAL_MS = 200L; // fetch/measure at 5 Hz
         public long REPORT_INTERVAL_MS = 500L;           // post reports at 2 Hz
         public long DIAGNOSTICS_INTERVAL_MS = 1000L;     // network dump refresh
-        public long STATUS_POLL_INTERVAL_MS = 1000L;     // recording status poll
+        // Recording status poll. The Pis now record autonomously at
+        // ~15 fps between "start" and "stop", so the Hub only polls
+        // for frame-count Telemetry; 500 ms keeps it snappy at ~0
+        // extra Pi cost (one cheap status reply per poll).
+        public long STATUS_POLL_INTERVAL_MS = 500L;      // recording status poll
         public long TELEMETRY_INTERVAL_MS = 50L;         // OpMode loop pacing
         public long IDLE_LOOP_INTERVAL_MS = 200L;        // ClearRecordings wait loop
         public long MIN_CYCLE_SLEEP_MS = 5L;             // never sleep less than this

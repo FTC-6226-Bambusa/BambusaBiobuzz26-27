@@ -12,16 +12,15 @@ import java.io.File;
  * Cleanup mode, sitting next to the teleops on the Driver Station.
  *
  * Pressing <b>Start</b> deletes all recorded videos from both
- * Limelights (via {@code POST /record/clear} on each Pi) and empties
- * the hub's downloaded recordings folder
- * ({@code getExternalFilesDir("recordings")}). Results show in
- * telemetry; press Stop when done. Nothing is deleted merely by
- * selecting the mode — only by pressing Start.
+ * Limelights (via the recorder pipeline on each Pi's single
+ * {@code :8080} server) and empties the hub's downloaded
+ * recordings folder ({@code getExternalFilesDir("recordings")}).
+ * Results show in telemetry; press Stop when done. Nothing is
+ * deleted merely by selecting the mode — only by pressing Start.
  *
- * A Pi that is mid-recording refuses the clear (409) and is left
- * alone; the other Pi and the hub are still cleared. The Pis must
- * have the recording-capable {@code camstream.py} deployed
- * ({@code ~/deploy-recorder.sh}).
+ * A Pi that is mid-recording is left alone; the other Pi and the
+ * hub are still cleared. The Pis must have the C++ Limelight
+ * server deployed with the recorder pipeline.
  *
  * <p>Order: Pis first (they need the link), then the hub folder
  * (local, so it can't fail from the link).

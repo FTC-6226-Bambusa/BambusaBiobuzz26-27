@@ -13,11 +13,13 @@ import java.util.Locale;
  * Video recording test: records from <b>both</b> Limelights at once and
  * saves the footage to the hub.
  *
- * Recording happens on the Pis (see {@link LimelightRecorder}); this
- * OpMode only controls it and downloads the finished files over the USB
- * Ethernet link. Recordings are MJPEG (back-to-back JPEG frames,
- * 1280x720 @ 15 fps) — playable in VLC/mpv, and remuxable/transcodable
- * with ffmpeg on a PC.
+ * Recording happens autonomously on the Pis at ~15 fps via the
+ * recorder pipeline on the single {@code :8080} server (see
+ * {@link LimelightRecorder}); this OpMode only starts/stops it,
+ * polls status for Telemetry, and downloads the finished files over
+ * the USB Ethernet link. Recordings are MJPEG (back-to-back JPEG
+ * frames) — playable in VLC/mpv, and remuxable/transcodable with
+ * ffmpeg on a PC.
  *
  * Flow: starting the OpMode starts recording on both Limelights.
  * Pressing gamepad 1 <b>X</b> stops both recorders and downloads both
@@ -52,7 +54,7 @@ public class LimelightRecordingTest extends LinearOpMode {
         telemetry.addData("Save dir", saveDir.getAbsolutePath());
         for (LimelightRecorder.Target target : recorder.targets()) {
             telemetry.addData(target.label + " Camera", "http://" + target.host + ":"
-                    + Settings.LIMELIGHT.NETWORK.CAMERA_PORT + Settings.LIMELIGHT.ENDPOINTS.RECORD_STATUS);
+                    + Settings.LIMELIGHT.NETWORK.CAMERA_PORT + Settings.LIMELIGHT.ENDPOINTS.PING);
         }
         telemetry.update();
 

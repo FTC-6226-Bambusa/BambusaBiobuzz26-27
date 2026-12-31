@@ -26,7 +26,9 @@ import java.util.Locale;
  *
  * All recording network I/O runs on background threads (see
  * {@link LimelightRecorder}), so driving is never stalled. Recordings
- * are MJPEG (1280x720 @ 15 fps) recorded on the Pis.
+ * are MJPEG files recorded autonomously on the Pis at ~15 fps via the
+ * recorder pipeline on the single {@code :8080} server; the Hub only
+ * starts/stops and polls status for the REC telemetry below.
  *
  * <p>Only {@code start()} begins recording — merely selecting the mode
  * (which calls {@code init()}) records nothing.

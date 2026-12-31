@@ -1,76 +1,65 @@
 package org.firstinspires.ftc.teamcode.Bambusa.Tests;
 
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.os.SystemClock;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.Bambusa.Config.Settings;
-import org.firstinspires.ftc.teamcode.Bambusa.Helpers.LimelightConnection;
-
-import java.io.IOException;
-import java.net.URL;
 import java.util.Locale;
+
+import org.firstinspires.ftc.teamcode.Bambusa.Config.Settings;
+import org.firstinspires.ftc.teamcode.Bambusa.Helpers.LLConnection;
 
 /**
  * Combined Limelight percentage test: polls <b>both</b> Limelights in
- * one OpMode and measures the white-pixel percentage of each snapshot.
+ * one OpMode and reads the white-pixel percentage of each from the
+ * Pi-side brightness pipeline (id 0, {@code "brightness"}) on the
+ * single {@code :8080} server.
  *
  * Limelight 1 ({@code Settings.LIMELIGHT.NETWORK.LL1_HOST}) is the
  * authoritative brightness source — its whiteness/scaled values are
  * the "reported brightness". Limelight 2
  * ({@code Settings.LIMELIGHT.NETWORK.LL2_HOST}) is a secondary reading.
- * Each Limelight's measurement is POSTed to that Limelight's own
- * reporter (which appends it to that Pi's light-percentage.jsonl), so
- * the per-Pi storage design is unchanged.
+ * Each Pi logs its own measurement to {@code light-percentage.jsonl}
+ * when its pipeline is configured with {@code log_to_file: true}.
  *
  * Errors are isolated per target: one Limelight failing does not stop
- * the other from being polled and reported.
+ * the other from being polled.
  *
  * <p><b>How one cycle works</b> (per Limelight, on a background worker
- * thread so the OpMode loop never waits on HTTP): fetch {@code
- * /snapshot} → decode the JPEG (downsampled) → count white pixels →
- * POST the measurement to that Pi's reporter, throttled to 2 Hz.
+ * thread so the OpMode loop never waits on HTTP): ensure the
+ * brightness pipeline is selected, call {@code update()} with no
+ * input, and read {@code doubles[0]} ({@code whiteness_percent}) and
+ * {@code doubles[1]} ({@code scaled}) directly.
  *
  * <p><b>Why a worker thread.</b> A single request can take up to the
  * 3 s read timeout. Doing that inside {@code runOpMode()}'s loop would
  * stall telemetry and look frozen on the Driver Station; the worker
  * does the I/O and only publishes results (volatile fields) for the
  * loop to display.
- *
- * <p><b>Redesign notes.</b> The white-pixel thresholds
- * ({@code Settings.LIMELIGHT.BRIGHTNESS}) define what counts as
- * "white light" — tune them if a different light source is used.
- * The {@code SCALED_MULTIPLIER} scaled value is a legacy convention
- * from the original reporter; the Pi validates it in [0, 400], so
- * keep the multiplier in sync with {@code reporter.py}.
  */
 @TeleOp(name = "Limelight Combined Percentage Test", group = "Test")
 public class LimelightCombinedPercentageTest extends LinearOpMode {
-    // All cycle rates and brightness thresholds live in
-    // Settings.LIMELIGHT (Config/LimelightSettings.java).
+    // All cycle rates live in Settings.LIMELIGHT
+    // (Config/LimelightSettings.java). The Pi-side brightness
+    // pipeline computes whiteness with threshold 200 and scale 4.0.
 
     /** Per-Limelight state. */
     private static final class Target {
         final String label;
-        final String usbHost;
-        final LimelightConnection usb;
+        final String host;
+        final LLConnection ll;
         volatile double whitenessPercent = 0.0;
         volatile double scaled = 0.0;
         volatile int reportCount = 0;
         volatile String lastError = "";
         volatile boolean measured = false;
-        int sequence = 0;
-        long lastReportMs = 0L;
         long lastDiagnosticsMs = 0L;
-        int[] pixelBuffer;
 
-        Target(String label, String host, LimelightConnection usb) {
+        Target(String label, String host, LLConnection ll) {
             this.label = label;
-            this.usbHost = host;
-            this.usb = usb;
+            this.host = host;
+            this.ll = ll;
         }
     }
 
@@ -83,14 +72,14 @@ public class LimelightCombinedPercentageTest extends LinearOpMode {
     public void runOpMode() {
         targets = new Target[] {
                 new Target(Settings.LIMELIGHT.NETWORK.LL1_LABEL, Settings.LIMELIGHT.NETWORK.LL1_HOST,
-                        new LimelightConnection(hardwareMap.appContext, Settings.LIMELIGHT.NETWORK.LL1_HOST)),
+                        new LLConnection(hardwareMap.appContext, Settings.LIMELIGHT.NETWORK.LL1_HOST)),
                 new Target(Settings.LIMELIGHT.NETWORK.LL2_LABEL, Settings.LIMELIGHT.NETWORK.LL2_HOST,
-                        new LimelightConnection(hardwareMap.appContext, Settings.LIMELIGHT.NETWORK.LL2_HOST)),
+                        new LLConnection(hardwareMap.appContext, Settings.LIMELIGHT.NETWORK.LL2_HOST)),
         };
 
         for (Target target : targets) {
-            telemetry.addData(target.label + " Camera", target.usb.cameraBase() + Settings.LIMELIGHT.ENDPOINTS.SNAPSHOT);
-            telemetry.addData(target.label + " Reporter", target.usb.reporterBase() + Settings.LIMELIGHT.ENDPOINTS.REPORT);
+            telemetry.addData(target.label + " LL", "http://" + target.host + ":"
+                    + Settings.LIMELIGHT.NETWORK.CAMERA_PORT);
         }
         telemetry.addLine("LL1 is the reported brightness; LL2 is secondary.");
         telemetry.update();
@@ -156,138 +145,57 @@ public class LimelightCombinedPercentageTest extends LinearOpMode {
         }
     }
 
-    /** Fetches, measures and (throttled) reports one target. Returns true on a fresh measurement. */
+    /** Reads one target's brightness. Returns true on a fresh measurement. */
     private boolean poll(Target target) {
         try {
             // Refresh network diagnostics once a second; the dump is
             // only for the Driver Station display.
-            if (SystemClock.elapsedRealtime() - target.lastDiagnosticsMs >= Settings.LIMELIGHT.POLLING.DIAGNOSTICS_INTERVAL_MS) {
-                target.usb.refreshDiagnostics();
+            if (SystemClock.elapsedRealtime() - target.lastDiagnosticsMs
+                    >= Settings.LIMELIGHT.POLLING.DIAGNOSTICS_INTERVAL_MS) {
+                target.ll.refreshDiagnostics();
                 target.lastDiagnosticsMs = SystemClock.elapsedRealtime();
             }
 
-            byte[] jpeg = target.usb.getBytes(new URL(target.usb.cameraBase() + Settings.LIMELIGHT.ENDPOINTS.SNAPSHOT));
-            Bitmap bitmap = decode(jpeg);
-            if (bitmap == null) {
-                throw new IOException("JPEG decode failed");
+            if (target.ll.getPipelineId() != Settings.LIMELIGHT.PIPELINE.BRIGHTNESS_ID
+                    && !target.ll.setPipeline(Settings.LIMELIGHT.PIPELINE.BRIGHTNESS_ID)) {
+                target.lastError = target.ll.getLastError();
+                target.ll.invalidate();
+                return false;
             }
 
-            double percent;
-            try {
-                percent = measureWhiteness(target, bitmap);
-            } finally {
-                bitmap.recycle();
+            if (!target.ll.update()) {
+                target.lastError = target.ll.getLastError();
+                // The Network may have vanished (replug); drop the cache
+                // so the next cycle re-resolves it.
+                target.ll.invalidate();
+                return false;
             }
 
-            target.whitenessPercent = percent;
-            target.scaled = percent * Settings.LIMELIGHT.BRIGHTNESS.SCALED_MULTIPLIER;
+            double[] doubles = target.ll.getDoubles();
+            if (doubles == null || doubles.length < 2) {
+                target.lastError = "brightness update returned no doubles";
+                target.ll.invalidate();
+                return false;
+            }
+
+            target.whitenessPercent = doubles[0];
+            target.scaled = doubles[1];
             target.measured = true;
             target.lastError = "";
-
-            // Report less often than we fetch: the JSONL is a data
-            // log, not a live feed.
-            long now = SystemClock.elapsedRealtime();
-            if (now - target.lastReportMs >= Settings.LIMELIGHT.POLLING.REPORT_INTERVAL_MS) {
-                target.usb.postJson(new URL(target.usb.reporterBase() + Settings.LIMELIGHT.ENDPOINTS.REPORT),
-                        LimelightConnection.formatJsonReport(percent,
-                                percent * Settings.LIMELIGHT.BRIGHTNESS.SCALED_MULTIPLIER, target.sequence));
-                target.lastReportMs = now;
-                target.sequence++;
-                target.reportCount++;
-            }
+            target.reportCount++;
             return true;
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             target.lastError = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
             // The Network may have vanished (replug); drop the cache so
             // the next cycle re-resolves it.
-            target.usb.invalidate();
+            target.ll.invalidate();
             return false;
         }
-    }
-
-    private double measureWhiteness(Target target, Bitmap bitmap) {
-        int width = bitmap.getWidth();
-        int height = bitmap.getHeight();
-        int needed = width * height;
-        // Reuse one pixel buffer per target instead of allocating a
-        // fresh array for every frame (avoids GC churn at 5 Hz).
-        if (target.pixelBuffer == null || target.pixelBuffer.length < needed) {
-            target.pixelBuffer = new int[needed];
-        }
-        bitmap.getPixels(target.pixelBuffer, 0, width, 0, 0, width, height);
-        return Whiteness.percentage(
-                target.pixelBuffer, width, height, Settings.LIMELIGHT.BRIGHTNESS.SAMPLE_STEP,
-                Settings.LIMELIGHT.BRIGHTNESS.WHITE_MIN_BRIGHTNESS,
-                Settings.LIMELIGHT.BRIGHTNESS.WHITE_MAX_CHANNEL_SPREAD);
-    }
-
-    private static Bitmap decode(byte[] jpeg) {
-        BitmapFactory.Options options = new BitmapFactory.Options();
-        options.inSampleSize = Settings.LIMELIGHT.BRIGHTNESS.DECODE_SAMPLE_SIZE;
-        return BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, options);
     }
 
     private static void sleepUntil(long cycleStartMs) {
         long remaining = Settings.LIMELIGHT.POLLING.PERCENTAGE_CYCLE_INTERVAL_MS
                 - (SystemClock.elapsedRealtime() - cycleStartMs);
         SystemClock.sleep(Math.max(remaining, Settings.LIMELIGHT.POLLING.MIN_CYCLE_SLEEP_MS));
-    }
-
-    /**
-     * Pure white-pixel percentage calculation. Static and Android-free so it
-     * can be exercised independently of the OpMode lifecycle.
-     *
-     * A pixel is "white" when it is <b>bright</b> and <b>neutral</b>:
-     *   max(R,G,B) >= minBrightness                  (bright — rules out dim gray)
-     *   AND max(R,G,B) - min(R,G,B) <= maxChannelSpread
-     *                                                (neutral — rules out bright red/blue)
-     * So a bright red pixel fails the second test and a dim gray pixel
-     * fails the first; only near-white light counts.
-     */
-    static final class Whiteness {
-        private Whiteness() {
-        }
-
-        static double percentage(
-                int[] argb,
-                int width,
-                int height,
-                int step,
-                int minBrightness,
-                int maxChannelSpread) {
-            if (argb == null || width <= 0 || height <= 0) {
-                return 0.0;
-            }
-            if (step < 1) {
-                throw new IllegalArgumentException("step must be >= 1");
-            }
-            if (argb.length < width * height) {
-                throw new IllegalArgumentException("pixel buffer is smaller than width * height");
-            }
-
-            int white = 0;
-            int total = 0;
-
-            for (int y = 0; y < height; y += step) {
-                int row = y * width;
-                for (int x = 0; x < width; x += step) {
-                    int color = argb[row + x];
-                    int red = (color >> 16) & 0xff;
-                    int green = (color >> 8) & 0xff;
-                    int blue = color & 0xff;
-
-                    int brightest = Math.max(red, Math.max(green, blue));
-                    int darkest = Math.min(red, Math.min(green, blue));
-
-                    if (brightest >= minBrightness
-                            && brightest - darkest <= maxChannelSpread) {
-                        white++;
-                    }
-                    total++;
-                }
-            }
-
-            return total == 0 ? 0.0 : white * 100.0 / total;
-        }
     }
 }
