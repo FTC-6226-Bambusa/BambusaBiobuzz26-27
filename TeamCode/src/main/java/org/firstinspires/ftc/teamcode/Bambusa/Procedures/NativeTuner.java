@@ -13,7 +13,7 @@ import com.qualcomm.robotcore.util.RobotLog;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.teamcode.Bambusa.Config.Settings;
-import org.firstinspires.ftc.teamcode.Bambusa.Subsystems.Preparation;
+import org.firstinspires.ftc.teamcode.Bambusa.Managers.Preparation;
 
 import java.util.List;
 import java.util.Locale;
